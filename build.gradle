@@ -1,0 +1,42 @@
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+}
+
+version = project.mod_version
+group = 'com.math0235'
+
+base {
+    archivesName = 'nox-ecrans'
+}
+
+repositories {
+    maven { url = uri('https://mcef-download.cinemamod.com/repositories/releases') }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Navigateur Chromium dans Minecraft (Google, YouTube, musique...)
+    modCompileOnly "com.cinemamod:mcef:${project.mcef_version}"
+    modRuntimeOnly "com.cinemamod:mcef-fabric:${project.mcef_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}

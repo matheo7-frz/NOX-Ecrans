@@ -1,0 +1,94 @@
+package com.math0235.noxecrans.client;
+
+import com.cinemamod.mcef.MCEF;
+import com.math0235.noxecrans.ScreenBlockEntity;
+import com.math0235.noxecrans.SetUrlPayload;
+import com.math0235.noxecrans.UrlUtil;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+
+/** Menu du grand écran : on colle une URL (vidéo, musique, site) et ça s'affiche. */
+public class UrlScreen extends Screen {
+    private final BlockPos master;
+    private EditBox urlBox;
+
+    public UrlScreen(BlockPos master) {
+        super(Component.literal("NØX Écran"));
+        this.master = master;
+    }
+
+    private String currentUrl() {
+        if (minecraft != null && minecraft.level != null
+                && minecraft.level.getBlockEntity(master) instanceof ScreenBlockEntity screen) {
+            return screen.getUrl();
+        }
+        return "";
+    }
+
+    @Override
+    protected void init() {
+        int cx = width / 2;
+        int y = height / 2 - 50;
+
+        urlBox = new EditBox(font, cx - 150, y, 300, 20, Component.literal("URL"));
+        urlBox.setMaxLength(2048);
+        urlBox.setHint(Component.literal("Colle l'URL d'une vidéo, d'une musique, d'un site..."));
+        urlBox.setValue(currentUrl());
+        addRenderableWidget(urlBox);
+        setInitialFocus(urlBox);
+
+        addRenderableWidget(Button.builder(Component.literal("Afficher"), b -> send(urlBox.getValue()))
+                .bounds(cx - 150, y + 26, 147, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Éteindre"), b -> send(""))
+                .bounds(cx + 3, y + 26, 147, 20).build());
+
+        addRenderableWidget(Button.builder(Component.literal("Google"), b -> send("https://www.google.com"))
+                .bounds(cx - 150, y + 50, 97, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("YouTube"), b -> send("https://www.youtube.com"))
+                .bounds(cx - 49, y + 50, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Kick"), b -> send("https://kick.com/math-0235"))
+                .bounds(cx + 53, y + 50, 97, 20).build());
+
+        addRenderableWidget(Button.builder(Component.literal("Contrôler l'écran (souris + clavier)"), b -> {
+            BrowserManager.Entry e = BrowserManager.get(master);
+            if (e != null && minecraft != null) minecraft.setScreen(BrowserScreen.shared(e));
+        }).bounds(cx - 150, y + 74, 300, 20).build());
+    }
+
+    private void send(String raw) {
+        String url = UrlUtil.normalize(raw);
+        ClientPlayNetworking.send(new SetUrlPayload(master, url));
+        onClose();
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if ((keyCode == 257 || keyCode == 335) && urlBox.isFocused()) { // Entrée
+            send(urlBox.getValue());
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        int cx = width / 2;
+        int y = height / 2 - 50;
+        g.drawCenteredString(font, "§lNØX Écran§r  §7— fait par math_0235", cx, y - 28, 0xFFFFFF);
+        g.drawCenteredString(font, "§7Vidéo, musique, site web, ou un mot pour chercher sur Google", cx, y - 14, 0xFFFFFF);
+        if (!MCEF.isInitialized()) {
+            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 100, 0xFFFFFF);
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

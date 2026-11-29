@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "noxecrans",
+  "version": "${version}",
+  "name": "NØX Écrans",
+  "description": "Blocs écran qui s'assemblent en grand écran (vidéos, musique, sites web) et bloc PC avec navigateur. Fait par math_0235.",
+  "authors": ["math_0235"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/noxecrans/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.math0235.noxecrans.NoxEcrans"],
+    "client": ["com.math0235.noxecrans.client.NoxEcransClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "mcef": "*"
+  }
+}
