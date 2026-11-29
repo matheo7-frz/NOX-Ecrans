@@ -3,14 +3,20 @@
   "id": "noxecrans",
   "version": "${version}",
   "name": "NØX Écrans",
-  "description": "Blocs écran qui s'assemblent en grand écran (vidéos, musique, sites web) et bloc PC avec navigateur. Fait par math_0235.",
-  "authors": ["math_0235"],
+  "description": "Écrans géants (vidéos, musique, sites), bloc PC avec navigateur et menu d'accueil NØX. Fait par math_0235.",
+  "authors": [
+    "math_0235"
+  ],
   "license": "All-Rights-Reserved",
   "icon": "assets/noxecrans/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.math0235.noxecrans.NoxEcrans"],
-    "client": ["com.math0235.noxecrans.client.NoxEcransClient"]
+    "main": [
+      "com.math0235.noxecrans.NoxEcrans"
+    ],
+    "client": [
+      "com.math0235.noxecrans.client.NoxEcransClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
@@ -18,5 +24,8 @@
     "java": ">=21",
     "fabric-api": "*",
     "mcef": "*"
-  }
+  },
+  "mixins": [
+    "noxecrans.mixins.json"
+  ]
 }
