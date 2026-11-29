@@ -2,7 +2,11 @@ name: Fabriquer le NØX Pack
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -40,3 +44,24 @@ jobs:
         with:
           name: nox-ecrans-jar
           path: build/libs/nox-ecrans-*.jar
+
+      - name: Publier dans les Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pack-${{ github.run_number }}
+          name: NØX Pack ${{ github.run_number }}
+          make_latest: true
+          body: |
+            **NØX Pack** — fait par math_0235
+            Télécharge **NOX_Pack.zip**, puis dans CurseForge : **Import** → choisis le fichier.
+            Contient : Fabric 1.21.1, Iris, Sodium, MCEF, shaders NØX v3, mod NØX Écrans, resource pack NØX Réaliste.
+          files: |
+            NOX_Pack.zip
+            build/libs/nox-ecrans-*.jar
+
+      - name: Copier le pack dans la branche "pack"
+        run: |
+          mkdir out && cp NOX_Pack.zip out/ && cd out
+          git init -q -b pack && git add NOX_Pack.zip
+          git -c user.name="NOX Bot" -c user.email="bot@users.noreply.github.com" commit -q -m "NOX_Pack ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" pack
