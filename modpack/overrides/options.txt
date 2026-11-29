@@ -1,0 +1,2 @@
+lang:fr_fr
+resourcePacks:["vanilla","fabric","file/NOX_Realiste.zip"]
