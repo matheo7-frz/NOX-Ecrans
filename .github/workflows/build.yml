@@ -1,11 +1,8 @@
-name: Compiler le mod
+name: Fabriquer le NØX Pack
 
 on:
   push:
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build:
@@ -19,15 +16,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.2"
-      - name: Compiler
+
+      - name: Compiler le mod NØX Écrans
         run: gradle build --no-daemon
+
+      - name: Assembler le modpack
+        run: |
+          mkdir -p pack
+          cp -r modpack/overrides pack/overrides
+          cp modpack/manifest.json pack/
+          mkdir -p pack/overrides/mods
+          bash modpack/fetch_mods.sh pack/overrides/mods
+          cp build/libs/nox-ecrans-*.jar pack/overrides/mods/
+          ls -la pack/overrides/mods
+          cd pack && zip -r ../NOX_Pack.zip .
+
       - uses: actions/upload-artifact@v4
         with:
-          name: NOX-Ecrans
-          path: build/libs/nox-ecrans-*.jar
-      - name: Publier le .jar dans les Releases
-        uses: softprops/action-gh-release@v2
+          name: NOX_Pack
+          path: NOX_Pack.zip
+
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: NØX Écrans v1.0.${{ github.run_number }}
-          files: build/libs/nox-ecrans-*.jar
+          name: nox-ecrans-jar
+          path: build/libs/nox-ecrans-*.jar

@@ -1,0 +1,15 @@
+{
+  "minecraft": {
+    "version": "1.21.1",
+    "modLoaders": [
+      { "id": "fabric-0.16.5", "primary": true }
+    ]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "NØX Pack",
+  "version": "1.0.0",
+  "author": "math_0235",
+  "files": [],
+  "overrides": "overrides"
+}
