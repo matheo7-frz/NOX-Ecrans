@@ -13,6 +13,14 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.fabricmc.loader.api.FabricLoader;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Écran d'accueil NØX — fait par math_0235.
@@ -24,6 +32,33 @@ public class NoxTitleScreen extends Screen {
     private static final int TEX_H = 512;
 
     private long openedAt = -1;
+
+    // Fond perso : .minecraft/config/noxecrans/menu_fond.png
+    private static boolean customTried = false;
+    private static ResourceLocation customTex = null;
+    private static int customW;
+    private static int customH;
+
+    private static void loadCustomBackground() {
+        if (customTried) return;
+        customTried = true;
+        Path dir = FabricLoader.getInstance().getConfigDir().resolve("noxecrans");
+        Path file = dir.resolve("menu_fond.png");
+        try {
+            Files.createDirectories(dir);
+            if (!Files.exists(file)) return;
+            try (InputStream in = Files.newInputStream(file)) {
+                NativeImage img = NativeImage.read(in);
+                customW = img.getWidth();
+                customH = img.getHeight();
+                DynamicTexture tex = new DynamicTexture(img);
+                customTex = NoxEcrans.id("menu_fond_perso");
+                Minecraft.getInstance().getTextureManager().register(customTex, tex);
+            }
+        } catch (Exception e) {
+            customTex = null;
+        }
+    }
 
     public NoxTitleScreen() {
         super(Component.literal("NØX"));
@@ -53,6 +88,15 @@ public class NoxTitleScreen extends Screen {
         if (openedAt < 0) openedAt = Util.getMillis();
         float t = (Util.getMillis() - openedAt) / 1000f;
 
+        loadCustomBackground();
+        if (customTex != null) {
+            // Image perso : remplit l'écran avec un zoom très lent
+            float zoom = 1.03f + 0.03f * Mth.sin(t * 0.15f);
+            float sc = Math.max(width / (float) customW, height / (float) customH) * zoom;
+            int dw = Math.round(customW * sc);
+            int dh = Math.round(customH * sc);
+            g.blit(customTex, (width - dw) / 2, (height - dh) / 2, dw, dh, 0f, 0f, customW, customH, customW, customH);
+        } else {
         // Panorama qui défile doucement (deux copies côte à côte pour boucler)
         int bh = height;
         int bw = Math.round(bh * (TEX_W / (float) TEX_H));
@@ -64,6 +108,7 @@ public class NoxTitleScreen extends Screen {
         int offset = (int) ((t * 12f) % bw);
         g.blit(FOND, -offset, by, bw, bh, 0f, 0f, TEX_W, TEX_H, TEX_W, TEX_H);
         g.blit(FOND, -offset + bw, by, bw, bh, 0f, 0f, TEX_W, TEX_H, TEX_W, TEX_H);
+        }
 
         // Assombrir à gauche (sous les boutons) + bas de l'écran
         g.fillGradient(0, 0, width / 2, height, 0xB0000000, 0x00000000);
