@@ -6,7 +6,8 @@
   "client": [
     "MinecraftMixin",
     "MusicManagerMixin",
-    "OptionsMixin"
+    "OptionsMixin",
+    "PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

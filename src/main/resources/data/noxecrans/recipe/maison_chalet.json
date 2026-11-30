@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "PFP",
+    "PDP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:spruce_log"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "F": {
+      "item": "noxecrans:fauteuil"
+    },
+    "D": {
+      "item": "minecraft:spruce_door"
+    }
+  },
+  "result": {
+    "id": "noxecrans:maison_chalet",
+    "count": 1
+  }
+}

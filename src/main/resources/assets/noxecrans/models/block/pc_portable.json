@@ -1,0 +1,84 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "s": "noxecrans:block/ecran_pc",
+  "m": "noxecrans:block/metal_noir",
+  "k": "noxecrans:block/clavier",
+  "particle": "noxecrans:block/ecran_pc"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    0.8,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#m"
+    },
+    "south": {
+     "texture": "#m"
+    },
+    "east": {
+     "texture": "#m"
+    },
+    "west": {
+     "texture": "#m"
+    },
+    "up": {
+     "texture": "#k"
+    },
+    "down": {
+     "texture": "#m"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    0.8,
+    10.2
+   ],
+   "to": [
+    13,
+    7.8,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s"
+    },
+    "south": {
+     "texture": "#m"
+    },
+    "east": {
+     "texture": "#m"
+    },
+    "west": {
+     "texture": "#m"
+    },
+    "up": {
+     "texture": "#m"
+    },
+    "down": {
+     "texture": "#m"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0.8,
+     11
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  }
+ ]
+}

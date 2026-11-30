@@ -1,9 +1,74 @@
 {
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "top": "noxecrans:block/tele_side",
-    "front": "noxecrans:block/tele_front",
-    "side": "noxecrans:block/tele_side",
-    "particle": "noxecrans:block/tele_side"
+ "parent": "block/block",
+ "textures": {
+  "f": "noxecrans:block/tele_front",
+  "p": "noxecrans:block/plastique_noir",
+  "particle": "noxecrans:block/tele_front"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#f"
+    },
+    "south": {
+     "texture": "#p"
+    },
+    "east": {
+     "texture": "#p"
+    },
+    "west": {
+     "texture": "#p"
+    },
+    "up": {
+     "texture": "#p"
+    },
+    "down": {
+     "texture": "#p"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    2
+   ],
+   "to": [
+    13,
+    13,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#p"
+    },
+    "south": {
+     "texture": "#p"
+    },
+    "east": {
+     "texture": "#p"
+    },
+    "west": {
+     "texture": "#p"
+    },
+    "up": {
+     "texture": "#p"
+    },
+    "down": {
+     "texture": "#p"
+    }
+   }
   }
+ ]
 }

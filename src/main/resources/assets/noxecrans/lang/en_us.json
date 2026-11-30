@@ -1,8 +1,22 @@
 {
   "block.noxecrans.ecran": "Screen",
-  "block.noxecrans.pc": "Computer",
+  "block.noxecrans.pc": "Gaming PC",
   "item.noxecrans.telecommande": "Remote",
   "block.noxecrans.tele": "NØX TV",
   "key.noxecrans.cinema": "Cinema mode (fullscreen TV)",
-  "key.categories.noxecrans": "NØX"
+  "key.categories.noxecrans": "NØX",
+  "block.noxecrans.pc_portable": "Laptop",
+  "block.noxecrans.tour_gamer": "RGB Gaming Tower",
+  "block.noxecrans.bureau": "Wooden Desk",
+  "block.noxecrans.bureau_gaming": "Gaming Desk",
+  "block.noxecrans.fauteuil_gaming": "Gaming Chair",
+  "block.noxecrans.fauteuil": "Armchair",
+  "block.noxecrans.canape": "Sofa",
+  "block.noxecrans.table_basse": "Coffee Table",
+  "block.noxecrans.meuble_tv": "TV Stand",
+  "block.noxecrans.lampe": "Floor Lamp",
+  "item.noxecrans.maison_moderne": "Modern House (prefab)",
+  "item.noxecrans.maison_chalet": "Chalet (prefab)",
+  "entity.noxecrans.siege": "Seat",
+  "key.noxecrans.emotes": "Emotes"
 }

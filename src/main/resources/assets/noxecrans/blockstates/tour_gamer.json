@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noxecrans:block/tour_gamer"
+    },
+    "facing=east": {
+      "model": "noxecrans:block/tour_gamer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noxecrans:block/tour_gamer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noxecrans:block/tour_gamer",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "E",
+    "I"
+  ],
+  "key": {
+    "E": {
+      "item": "noxecrans:ecran"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "noxecrans:pc_portable",
+    "count": 1
+  }
+}

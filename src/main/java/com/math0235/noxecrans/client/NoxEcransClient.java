@@ -2,6 +2,7 @@ package com.math0235.noxecrans.client;
 
 import com.math0235.noxecrans.NoxEcrans;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
@@ -20,6 +21,10 @@ public class NoxEcransClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockEntityRenderers.register(NoxEcrans.ECRAN_BE, ScreenRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.SEAT,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(
+                net.minecraft.client.renderer.RenderType.cutout(), NoxEcrans.PC_PORTABLE, NoxEcrans.LAMPE);
 
         NoxEcrans.openScreenGui = pos -> Minecraft.getInstance().setScreen(new UrlScreen(pos));
         NoxEcrans.openTvGui = pos -> Minecraft.getInstance().setScreen(new TvScreen(pos));
@@ -36,6 +41,16 @@ public class NoxEcransClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (cinema.consumeClick()) RemoteControl.cinema(mc);
         });
+
+        // Touche B : emotes
+        KeyMapping emotes = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.noxecrans.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.noxecrans"));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (emotes.consumeClick()) if (mc.player != null) mc.setScreen(new EmoteScreen());
+            Emotes.tick(mc);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(com.math0235.noxecrans.EmotePayloads.Sync.TYPE, (payload, ctx) ->
+                ctx.client().execute(() -> Emotes.receive(payload.player(), payload.id())));
 
         // Liste des musiques (pack de ressources « NØX Musique »)
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {

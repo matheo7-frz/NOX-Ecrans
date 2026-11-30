@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noxecrans:block/bureau"
+    },
+    "facing=east": {
+      "model": "noxecrans:block/bureau",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noxecrans:block/bureau",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noxecrans:block/bureau",
+      "y": 270
+    }
+  }
+}

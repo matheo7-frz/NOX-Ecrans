@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "GTG",
+    "CDC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:white_concrete"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "T": {
+      "item": "noxecrans:tele"
+    },
+    "D": {
+      "item": "minecraft:dark_oak_door"
+    }
+  },
+  "result": {
+    "id": "noxecrans:maison_moderne",
+    "count": 1
+  }
+}

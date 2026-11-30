@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noxecrans:block/fauteuil"
+    },
+    "facing=east": {
+      "model": "noxecrans:block/fauteuil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noxecrans:block/fauteuil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noxecrans:block/fauteuil",
+      "y": 270
+    }
+  }
+}
