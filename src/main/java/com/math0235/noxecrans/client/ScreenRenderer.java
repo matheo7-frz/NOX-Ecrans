@@ -63,6 +63,11 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
         Vector3f tr = new Vector3f(br).add(0f, h, 0f);
         Vector3f tl = new Vector3f(bl).add(0f, h, 0f);
 
+        entry.sizeW = w;
+        entry.sizeH = h;
+        Vector3f c = new Vector3f(bl).add(new Vector3f(rv).mul(w * 0.5f)).add(0f, h * 0.5f, 0f);
+        entry.center = new net.minecraft.world.phys.Vec3(pos.getX() + c.x, pos.getY() + c.y, pos.getZ() + c.z);
+
         Matrix4f m = poseStack.last().pose();
         VertexConsumer vc = buffers.getBuffer(RenderType.text(entry.texture));
         int light = LightTexture.FULL_BRIGHT;

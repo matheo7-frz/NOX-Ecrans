@@ -58,6 +58,23 @@ public class UrlScreen extends Screen {
             BrowserManager.Entry e = BrowserManager.get(master);
             if (e != null && minecraft != null) minecraft.setScreen(BrowserScreen.shared(e));
         }).bounds(cx - 150, y + 74, 300, 20).build());
+
+        addRenderableWidget(Button.builder(Component.literal("Pause / Lecture"), b -> js(BrowserManager.JS_PAUSE))
+                .bounds(cx - 150, y + 98, 147, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Vidéo en plein écran"), b -> js(BrowserManager.JS_PLEIN_ECRAN))
+                .bounds(cx + 3, y + 98, 147, 20).build());
+
+        addRenderableWidget(Button.builder(Component.literal("Volume -"),
+                b -> BrowserManager.setVolume(master, BrowserManager.getVolume(master) - 0.1f))
+                .bounds(cx - 150, y + 122, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Volume +"),
+                b -> BrowserManager.setVolume(master, BrowserManager.getVolume(master) + 0.1f))
+                .bounds(cx + 60, y + 122, 90, 20).build());
+    }
+
+    private void js(String code) {
+        BrowserManager.Entry e = BrowserManager.get(master);
+        if (e != null) BrowserManager.runJs(e.browser, code);
     }
 
     private void send(String raw) {
@@ -82,8 +99,10 @@ public class UrlScreen extends Screen {
         int y = height / 2 - 50;
         g.drawCenteredString(font, "§lNØX Écran§r  §7— fait par math_0235", cx, y - 28, 0xFFFFFF);
         g.drawCenteredString(font, "§7Vidéo, musique, site web, ou un mot pour chercher sur Google", cx, y - 14, 0xFFFFFF);
+        g.drawCenteredString(font, "Volume : " + Math.round(BrowserManager.getVolume(master) * 100) + " %", cx, y + 128, 0xFFFFFF);
+        g.drawCenteredString(font, "§7Astuce : clic droit sur l'écran = cliquer dessus • accroupi + clic droit = ce menu", cx, y + 150, 0xFFFFFF);
         if (!MCEF.isInitialized()) {
-            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 100, 0xFFFFFF);
+            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 164, 0xFFFFFF);
         }
     }
 

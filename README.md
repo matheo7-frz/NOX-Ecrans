@@ -7,6 +7,11 @@ Mod Minecraft **Fabric 1.21.1** : des écrans géants et un PC dans Minecraft.
 - **Clic droit sur l'écran** → colle l'URL d'une **vidéo**, d'une **musique**, d'un **site**, ou tape un mot pour chercher sur **Google**. Fonctionne aussi avec un fichier du PC (`C:\Musique\son.mp3`).
 - **« Contrôler l'écran »** → la souris et le clavier contrôlent le grand écran (cliquer sur Play, plein écran YouTube, etc.).
 - **Bloc PC** : clic droit → un **vrai navigateur** s'ouvre (Google), avec barre d'adresse et boutons précédent / suivant.
+- **Clic droit sur l'écran** = cliquer sur la page (lancer une vidéo, choisir un lien…). **Accroupi + clic droit** = menu de l'écran.
+- **Son 3D** : le volume baisse quand on s'éloigne (et suit le réglage « Juke-box » du jeu).
+- Menu de l'écran : **Pause / Lecture**, **Vidéo en plein écran**, **Volume − / +**.
+- **Télécommande** : contrôle un écran de loin (jusqu'à 96 blocs). Recette : torche de redstone / écran / lingot de fer.
+- Menu d'accueil NØX (fond et logo perso dans `config/noxecrans/`).
 - L'URL est sauvegardée dans le monde et visible par tous les joueurs du serveur.
 
 ## Recettes

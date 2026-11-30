@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -35,11 +37,17 @@ public class NoxEcrans implements ModInitializer {
     public static final Block PC = new PcBlock(BlockBehaviour.Properties.of()
             .strength(1.5f).sound(SoundType.METAL));
 
+    public static final Item TELECOMMANDE = new TelecommandeItem(new Item.Properties().stacksTo(1));
+
     public static BlockEntityType<ScreenBlockEntity> ECRAN_BE;
 
     // Ponts vers le côté client (remplis par NoxEcransClient)
     public static Consumer<BlockPos> openScreenGui = pos -> { };
     public static Runnable openPc = () -> { };
+
+    /** Clic sur la page web à l'endroit visé (renvoie false si impossible). */
+    public interface ClickHook { boolean click(BlockPos master, Direction facing, Vec3 hit); }
+    public static ClickHook clickHook = (m, f, h) -> false;
 
     @Override
     public void onInitialize() {
@@ -47,6 +55,7 @@ public class NoxEcrans implements ModInitializer {
         Registry.register(BuiltInRegistries.BLOCK, id("pc"), PC);
         Registry.register(BuiltInRegistries.ITEM, id("ecran"), new BlockItem(ECRAN, new Item.Properties()));
         Registry.register(BuiltInRegistries.ITEM, id("pc"), new BlockItem(PC, new Item.Properties()));
+        Registry.register(BuiltInRegistries.ITEM, id("telecommande"), TELECOMMANDE);
 
         ECRAN_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("ecran"),
                 BlockEntityType.Builder.of(ScreenBlockEntity::new, ECRAN).build(null));
@@ -57,6 +66,7 @@ public class NoxEcrans implements ModInitializer {
                 .displayItems((params, output) -> {
                     output.accept(ECRAN);
                     output.accept(PC);
+                    output.accept(TELECOMMANDE);
                 })
                 .build());
 

@@ -59,7 +59,12 @@ public class ScreenBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {
-            NoxEcrans.openScreenGui.accept(findMaster(level, pos, state.getValue(FACING)));
+            Direction facing = state.getValue(FACING);
+            BlockPos master = findMaster(level, pos, facing);
+            // Clic droit = cliquer sur l'écran ; accroupi + clic droit = menu
+            boolean clicked = !player.isShiftKeyDown() && hit.getDirection() == facing
+                    && NoxEcrans.clickHook.click(master, facing, hit.getLocation());
+            if (!clicked) NoxEcrans.openScreenGui.accept(master);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

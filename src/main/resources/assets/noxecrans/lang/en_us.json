@@ -1,4 +1,5 @@
 {
   "block.noxecrans.ecran": "Screen",
-  "block.noxecrans.pc": "Computer"
+  "block.noxecrans.pc": "Computer",
+  "item.noxecrans.telecommande": "Remote"
 }
