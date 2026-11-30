@@ -18,7 +18,8 @@ import com.math0235.noxecrans.client.RemoteControl;
 public class MinecraftMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
     private Screen nox$remplacerMenu(Screen screen) {
-        if (screen instanceof TitleScreen) {
+        // Aussi quand le jeu revient au menu tout seul (écran "null" sans monde)
+        if (screen instanceof TitleScreen || (screen == null && ((Minecraft) (Object) this).level == null)) {
             return new NoxTitleScreen();
         }
         return screen;

@@ -126,19 +126,19 @@ public class NoxTitleScreen extends Screen {
                 b -> minecraft.setScreen(new SelectWorldScreen(this)));
         addRenderableWidget(solo);
         int y2 = y + solo.getHeight() + 2;
-        NoxTextButton multi = new NoxTextButton(x, y2, "§lmultijoueur", mid, 0xFF050505, 0xFFFFFFFF,
+        NoxTextButton multi = new NoxTextButton(x, y2, "§lmultijoueur", mid, 0xFF050505, 0xFFB050FF,
                 b -> minecraft.setScreen(new JoinMultiplayerScreen(this)));
         addRenderableWidget(multi);
         int y3 = y2 + multi.getHeight() + 10;
-        NoxTextButton realms = new NoxTextButton(x, y3, "§lrealms", small, 0xFF3A3645, 0xFFD0C0FF,
+        NoxTextButton realms = new NoxTextButton(x, y3, "§lrealms", small, 0xFFC8B8E8, 0xFFFFFFFF,
                 b -> minecraft.setScreen(new RealmsMainScreen(this)));
         addRenderableWidget(realms);
         int y4 = y3 + realms.getHeight() + 2;
-        NoxTextButton opts = new NoxTextButton(x, y4, "§lréglages", small, 0xFF3A3645, 0xFFD0C0FF,
+        NoxTextButton opts = new NoxTextButton(x, y4, "§lréglages", small, 0xFFC8B8E8, 0xFFFFFFFF,
                 b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
         addRenderableWidget(opts);
         int y5 = y4 + opts.getHeight() + 2;
-        addRenderableWidget(new NoxTextButton(x, y5, "§lquitter", small, 0xFF3A3645, 0xFFFF6060,
+        addRenderableWidget(new NoxTextButton(x, y5, "§lquitter", small, 0xFFC8B8E8, 0xFFFF6060,
                 b -> minecraft.stop()));
 
         // Lecteur de musique (en bas à droite)
@@ -275,8 +275,16 @@ public class NoxTitleScreen extends Screen {
             g.pose().pushPose();
             g.pose().translate(getX() + (hover ? 4 : 0), getY() + 1, 0);
             g.pose().scale(scale, scale, 1f);
-            if (hover) g.drawString(font, text, 1, 1, (hoverColor & 0x00FFFFFF) | 0x50000000, false);
-            g.drawString(font, text, 0, 0, hover ? hoverColor : color, false);
+            int c = hover ? hoverColor : color;
+            // Contour pour bien lire sur n'importe quel fond (blanc autour du texte foncé, noir autour du clair)
+            int lum = ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);
+            int outline = lum < 200 ? 0xE0FFFFFF : 0xC0000000;
+            String plain = text;
+            g.drawString(font, plain, -1, 0, outline, false);
+            g.drawString(font, plain, 1, 0, outline, false);
+            g.drawString(font, plain, 0, -1, outline, false);
+            g.drawString(font, plain, 0, 1, outline, false);
+            g.drawString(font, text, 0, 0, c, false);
             g.pose().popPose();
         }
     }

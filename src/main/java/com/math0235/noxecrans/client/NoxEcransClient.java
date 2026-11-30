@@ -72,7 +72,8 @@ public class NoxEcransClient implements ClientModInitializer {
                 ScreenEvents.afterRender(screen).register((s, g, mx, my, pt) -> {
                     String t = NoxMusic.title();
                     if (!t.isEmpty() && !NoxMusic.isStopped()) {
-                        g.drawString(client.font, "§d♫ §7" + t, 4, s.height - 11, 0xFFFFFFFF, true);
+                        String txt = "§d♫ §7" + t;
+                        g.drawString(client.font, txt, s.width - client.font.width(txt) - 4, 4, 0xFFFFFFFF, true);
                     }
                 });
             }
