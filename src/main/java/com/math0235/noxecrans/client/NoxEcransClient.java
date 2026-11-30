@@ -18,6 +18,7 @@ public class NoxEcransClient implements ClientModInitializer {
         BlockEntityRenderers.register(NoxEcrans.ECRAN_BE, ScreenRenderer::new);
 
         NoxEcrans.openScreenGui = pos -> Minecraft.getInstance().setScreen(new UrlScreen(pos));
+        NoxEcrans.openTvGui = pos -> Minecraft.getInstance().setScreen(new TvScreen(pos));
         NoxEcrans.openPc = () -> Minecraft.getInstance().setScreen(BrowserScreen.pc("https://www.google.com"));
 
         NoxEcrans.clickHook = BrowserManager::click;

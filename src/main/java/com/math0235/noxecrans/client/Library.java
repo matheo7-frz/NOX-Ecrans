@@ -63,6 +63,7 @@ public final class Library {
                         + "series=" + series + "\n";
                 Files.writeString(cfg, txt, StandardCharsets.UTF_8);
             }
+            generateAll();
         } catch (Exception ignored) {
         }
     }
@@ -96,6 +97,27 @@ public final class Library {
         return n.replace('_', ' ').trim();
     }
 
+    private static final Map<String, Integer> COUNTS = new LinkedHashMap<>();
+
+    public static String pageUri(String name) {
+        return base().resolve("pages").resolve(name + ".html").toUri().toString();
+    }
+
+    /** Recrée toutes les pages de la télé (accueil + listes). */
+    public static void generateAll() {
+        page("musiques");
+        page("films");
+        page("series");
+        String html = HOME
+                .replace("%NM%", String.valueOf(COUNTS.getOrDefault("musiques", 0)))
+                .replace("%NF%", String.valueOf(COUNTS.getOrDefault("films", 0)))
+                .replace("%NS%", String.valueOf(COUNTS.getOrDefault("series", 0)));
+        try {
+            Files.writeString(base().resolve("pages").resolve("accueil.html"), html, StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+        }
+    }
+
     /** Crée la page de la bibliothèque et renvoie son adresse (file:///...). */
     public static String page(String kind) {
         boolean music = kind.equals("musiques");
@@ -111,7 +133,17 @@ public final class Library {
                 for (Path f : files) {
                     if (count++ > 3000) break;
                     Path rel = root.relativize(f);
-                    String group = rel.getNameCount() > 1 ? rel.getName(0).toString() : (series ? "Autres" : "");
+                    String group;
+                    if (rel.getNameCount() > 1) {
+                        StringBuilder sb = new StringBuilder();
+                        for (int i = 0; i < rel.getNameCount() - 1; i++) {
+                            if (i > 0) sb.append(" – ");
+                            sb.append(rel.getName(i).toString());
+                        }
+                        group = sb.toString();
+                    } else {
+                        group = series ? "Autres" : "";
+                    }
                     groups.computeIfAbsent(group, k -> new ArrayList<>())
                             .add(new String[]{nice(f), f.toUri().toString()});
                 }
@@ -119,6 +151,7 @@ public final class Library {
             }
         }
 
+        COUNTS.put(kind, Math.max(0, Math.min(count, 3001)));
         JsonArray items = new JsonArray();
         for (Map.Entry<String, List<String[]>> g : groups.entrySet()) {
             for (String[] it : g.getValue()) {
@@ -180,6 +213,39 @@ public final class Library {
         t.start();
     }
 
+    private static final String HOME = """
+<!doctype html><html><head><meta charset="utf-8"><title>Télé NØX</title><style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;background:radial-gradient(ellipse at 30% 20%,#3a1760 0%,#0c0912 60%);color:#fff;
+  font-family:'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:4vh 5vw 0;display:flex;align-items:baseline;gap:2vw}
+h1{margin:0;font-size:9vh;font-weight:900;letter-spacing:.5vh}
+h1 b{color:#b050ff}
+#clock{margin-left:auto;font-size:5vh;color:#d6c4f0;font-weight:700}
+.sub{padding:0 5vw;color:#9a88b5;font-size:2.6vh}
+.tiles{flex:1;display:flex;gap:3vw;padding:5vh 5vw 7vh}
+.tile{flex:1;border-radius:2.5vh;background:linear-gradient(160deg,#2a1340,#140c1e);border:.4vh solid #4a2575;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:4vh 3vw;cursor:pointer;transition:transform .15s,border-color .15s;
+  position:relative;overflow:hidden}
+.tile:hover{transform:scale(1.04);border-color:#d08cff}
+.tile .ic{position:absolute;top:3vh;right:2.5vw;font-size:16vh;opacity:.9}
+.tile h2{margin:0;font-size:7vh;font-weight:900}
+.tile p{margin:.5vh 0 0;font-size:3vh;color:#c9b6e6}
+.m{background:linear-gradient(160deg,#5a1a6e,#160a20)} .f{background:linear-gradient(160deg,#6e1a2a,#200a10)} .s{background:linear-gradient(160deg,#1a3a6e,#0a1020)}
+</style></head><body>
+<header><h1>TÉLÉ <b>NØX</b></h1><div id="clock"></div></header>
+<div class="sub">fait par math_0235</div>
+<div class="tiles">
+ <div class="tile m" onclick="location.href='musiques.html'"><div class="ic">🎵</div><h2>Musiques</h2><p>%NM% titres</p></div>
+ <div class="tile f" onclick="location.href='films.html'"><div class="ic">🎬</div><h2>Films</h2><p>%NF% films</p></div>
+ <div class="tile s" onclick="location.href='series.html'"><div class="ic">📺</div><h2>Séries</h2><p>%NS% épisodes</p></div>
+</div>
+<script>
+function t(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+t();setInterval(t,10000);
+</script></body></html>
+""";
+
     private static final String TEMPLATE = """
 <!doctype html><html><head><meta charset="utf-8"><title>NØX %TITRE%</title><style>
 *{box-sizing:border-box}
@@ -207,7 +273,7 @@ button:hover{border-color:#d08cff;background:#3a1760}
 #back{position:fixed;top:18px;left:18px;z-index:6;display:none;opacity:.85}
 .empty{margin:60px auto;max-width:900px;text-align:center;font-size:26px;color:#9a88b5;line-height:1.5}
 </style></head><body>
-<header>NØX <b>%TITRE%</b><small>fait par math_0235</small></header>
+<header><button onclick="location.href='accueil.html'" style="font-size:22px;height:48px">⌂ Accueil</button>NØX <b>%TITRE%</b><small>fait par math_0235</small></header>
 <div id="list"></div><div id="prog"><div></div></div>
 <div id="bar"><button onclick="prev()">⏮</button><button id="pp" onclick="toggle()">⏯</button><button onclick="next()">⏭</button>
 <button id="mix" onclick="shuffle=!shuffle;this.style.borderColor=shuffle?'#ff4fd8':''">🔀</button>

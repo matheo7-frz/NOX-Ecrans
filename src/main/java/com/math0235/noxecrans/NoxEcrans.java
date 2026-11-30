@@ -34,6 +34,8 @@ public class NoxEcrans implements ModInitializer {
 
     public static final Block ECRAN = new ScreenBlock(BlockBehaviour.Properties.of()
             .strength(1.0f).sound(SoundType.GLASS));
+    public static final Block TELE = new TvBlock(BlockBehaviour.Properties.of()
+            .strength(1.0f).sound(SoundType.GLASS));
     public static final Block PC = new PcBlock(BlockBehaviour.Properties.of()
             .strength(1.5f).sound(SoundType.METAL));
 
@@ -44,6 +46,7 @@ public class NoxEcrans implements ModInitializer {
     // Ponts vers le côté client (remplis par NoxEcransClient)
     public static Consumer<BlockPos> openScreenGui = pos -> { };
     public static Runnable openPc = () -> { };
+    public static Consumer<BlockPos> openTvGui = pos -> { };
 
     /** Clic sur la page web à l'endroit visé (renvoie false si impossible). */
     public interface ClickHook { boolean click(BlockPos master, Direction facing, Vec3 hit); }
@@ -53,17 +56,20 @@ public class NoxEcrans implements ModInitializer {
     public void onInitialize() {
         Registry.register(BuiltInRegistries.BLOCK, id("ecran"), ECRAN);
         Registry.register(BuiltInRegistries.BLOCK, id("pc"), PC);
+        Registry.register(BuiltInRegistries.BLOCK, id("tele"), TELE);
+        Registry.register(BuiltInRegistries.ITEM, id("tele"), new BlockItem(TELE, new Item.Properties()));
         Registry.register(BuiltInRegistries.ITEM, id("ecran"), new BlockItem(ECRAN, new Item.Properties()));
         Registry.register(BuiltInRegistries.ITEM, id("pc"), new BlockItem(PC, new Item.Properties()));
         Registry.register(BuiltInRegistries.ITEM, id("telecommande"), TELECOMMANDE);
 
         ECRAN_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("ecran"),
-                BlockEntityType.Builder.of(ScreenBlockEntity::new, ECRAN).build(null));
+                BlockEntityType.Builder.of(ScreenBlockEntity::new, ECRAN, TELE).build(null));
 
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("onglet"), FabricItemGroup.builder()
                 .title(Component.literal("NØX Écrans"))
                 .icon(() -> new ItemStack(ECRAN))
                 .displayItems((params, output) -> {
+                    output.accept(TELE);
                     output.accept(ECRAN);
                     output.accept(PC);
                     output.accept(TELECOMMANDE);

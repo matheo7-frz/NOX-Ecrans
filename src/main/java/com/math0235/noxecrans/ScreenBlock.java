@@ -64,9 +64,14 @@ public class ScreenBlock extends BaseEntityBlock {
             // Clic droit = cliquer sur l'écran ; accroupi + clic droit = menu
             boolean clicked = !player.isShiftKeyDown() && hit.getDirection() == facing
                     && NoxEcrans.clickHook.click(master, facing, hit.getLocation());
-            if (!clicked) NoxEcrans.openScreenGui.accept(master);
+            if (!clicked) openMenu(master);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Menu ouvert par accroupi + clic droit (la télé a son propre menu). */
+    public void openMenu(BlockPos master) {
+        NoxEcrans.openScreenGui.accept(master);
     }
 
     // ---------- Grand écran (multibloc) ----------
@@ -76,23 +81,26 @@ public class ScreenBlock extends BaseEntityBlock {
         return facing.getCounterClockWise();
     }
 
-    public static boolean isScreen(Level level, BlockPos pos, Direction facing) {
+    /** Même type de bloc (écran avec écran, télé avec télé) et même direction. */
+    public static boolean isScreen(Level level, BlockPos pos, Direction facing, Block kind) {
         BlockState s = level.getBlockState(pos);
-        return s.getBlock() instanceof ScreenBlock && s.getValue(FACING) == facing;
+        return s.getBlock() == kind && s.getValue(FACING) == facing;
     }
 
     public static boolean isMaster(Level level, BlockPos pos, Direction facing) {
-        return !isScreen(level, pos.below(), facing)
-                && !isScreen(level, pos.relative(right(facing).getOpposite()), facing);
+        Block k = level.getBlockState(pos).getBlock();
+        return !isScreen(level, pos.below(), facing, k)
+                && !isScreen(level, pos.relative(right(facing).getOpposite()), facing, k);
     }
 
     public static BlockPos findMaster(Level level, BlockPos pos, Direction facing) {
+        Block k = level.getBlockState(pos).getBlock();
         Direction left = right(facing).getOpposite();
         BlockPos p = pos;
         for (int i = 0; i < MAX_SIZE * 2; i++) {
             boolean moved = false;
-            if (isScreen(level, p.below(), facing)) { p = p.below(); moved = true; }
-            if (isScreen(level, p.relative(left), facing)) { p = p.relative(left); moved = true; }
+            if (isScreen(level, p.below(), facing, k)) { p = p.below(); moved = true; }
+            if (isScreen(level, p.relative(left), facing, k)) { p = p.relative(left); moved = true; }
             if (!moved) break;
         }
         return p;
@@ -100,11 +108,12 @@ public class ScreenBlock extends BaseEntityBlock {
 
     /** Largeur et hauteur (en blocs) du grand écran à partir du bloc maître. */
     public static int[] size(Level level, BlockPos master, Direction facing) {
+        Block k = level.getBlockState(master).getBlock();
         Direction r = right(facing);
         int w = 1;
-        while (w < MAX_SIZE && isScreen(level, master.relative(r, w), facing)) w++;
+        while (w < MAX_SIZE && isScreen(level, master.relative(r, w), facing, k)) w++;
         int h = 1;
-        while (h < MAX_SIZE && isScreen(level, master.above(h), facing)) h++;
+        while (h < MAX_SIZE && isScreen(level, master.above(h), facing, k)) h++;
         return new int[]{w, h};
     }
 }

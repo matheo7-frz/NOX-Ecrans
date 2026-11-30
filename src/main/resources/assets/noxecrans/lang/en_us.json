@@ -1,5 +1,6 @@
 {
   "block.noxecrans.ecran": "Screen",
   "block.noxecrans.pc": "Computer",
-  "item.noxecrans.telecommande": "Remote"
+  "item.noxecrans.telecommande": "Remote",
+  "block.noxecrans.tele": "NØX TV"
 }

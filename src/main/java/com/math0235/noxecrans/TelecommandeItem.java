@@ -33,7 +33,7 @@ public class TelecommandeItem extends Item {
                     BlockPos master = ScreenBlock.findMaster(level, bhr.getBlockPos(), facing);
                     boolean clicked = !player.isShiftKeyDown() && bhr.getDirection() == facing
                             && NoxEcrans.clickHook.click(master, facing, bhr.getLocation());
-                    if (!clicked) NoxEcrans.openScreenGui.accept(master);
+                    if (!clicked) ((ScreenBlock) st.getBlock()).openMenu(master);
                 }
             }
         }
