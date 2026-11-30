@@ -127,7 +127,7 @@ public final class Library {
     }
 
     // ---------- NØX OS ----------
-    private static final String OS_VERSION = "1";
+    private static final String OS_VERSION = "2";
     private static final String[] OS_FILES = {"lib/LICENSE-v86.txt", "lib/LICENSE-xterm.txt", "lib/addon-fit.js", "lib/libv86.js", "lib/v86.wasm", "lib/xterm.css", "lib/xterm.js", "linux.html", "linux/LICENSE-image.txt", "linux/PROVENANCE.md", "linux/bzimage", "linux/initrd.img", "linux/seabios.bin", "linux/vgabios.bin"};
 
     /** Copie NØX OS (et le Linux virtuel) du mod vers noxecrans/os, une seule fois. */

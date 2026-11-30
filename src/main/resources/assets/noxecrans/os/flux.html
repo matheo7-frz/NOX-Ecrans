@@ -177,8 +177,8 @@ const APPS={
 };
 const STORE=[
  {id:'youtube',n:'YouTube',u:'https://m.youtube.com',i:'▶',c:'#ff0000',k:'Vidéo'},
- {id:'kick',n:'Kick',u:'https://kick.com/math-0235',i:'K',c:'#53fc18;color:#000',k:'Vidéo'},
- {id:'tiktok',n:'TikTok',u:'https://www.tiktok.com/@mat_0230',i:'♪',c:'#111',k:'Social'},
+ {id:'kick',n:'Kick',u:'https://kick.com',i:'K',c:'#53fc18;color:#000',k:'Vidéo'},
+ {id:'tiktok',n:'TikTok',u:'https://www.tiktok.com',i:'♪',c:'#111',k:'Social'},
  {id:'twitch',n:'Twitch',u:'https://m.twitch.tv',i:'⌗',c:'#9146ff',k:'Vidéo'},
  {id:'spotify',n:'Spotify',u:'https://open.spotify.com',i:'≋',c:'#1db954;color:#000',k:'Musique'},
  {id:'soundcloud',n:'SoundCloud',u:'https://m.soundcloud.com',i:'☁',c:'#ff5500',k:'Musique'},
@@ -190,13 +190,17 @@ const STORE=[
  {id:'maps',n:'Cartes',u:'https://www.openstreetmap.org',i:'⌖',c:'#34a853',k:'Outils'},
  {id:'traduc',n:'Traduction',u:'https://translate.google.com',i:'文',c:'#4285f4',k:'Outils'},
  {id:'meteo',n:'Météo',u:'https://www.meteo.be',i:'☀',c:'#ffb300;color:#000',k:'Outils'},
- {id:'github',n:'GitHub',u:'https://github.com/matheo7-frz',i:'⌥',c:'#24292f',k:'Outils'},
+ {id:'github',n:'GitHub',u:'https://github.com',i:'⌥',c:'#24292f',k:'Outils'},
  {id:'krunker',n:'Krunker',u:'https://krunker.io',i:'✚',c:'#e2b714;color:#000',k:'Jeux'},
  {id:'slither',n:'Slither',u:'https://slither.io',i:'∿',c:'#2d8a2d',k:'Jeux'},
  {id:'chess',n:'Échecs',u:'https://lichess.org',i:'♞',c:'#fff;color:#000',k:'Jeux'},
  {id:'geo',n:'GeoGuessr',u:'https://www.geoguessr.com',i:'⊕',c:'#1a237e',k:'Jeux'},
  {id:'crazy',n:'CrazyGames',u:'https://www.crazygames.fr',i:'☺',c:'#6c2bd9',k:'Jeux'}
 ];
+// Vraies icônes des sites (chargées depuis Internet, comme les favoris d'un navigateur)
+function favUrl(u){let h='';try{h=new URL(u).hostname}catch(e){}return 'https://www.google.com/s2/favicons?domain='+h+'&sz=128'}
+STORE.forEach(s=>{const old=s.i;s.i=`<img src="${favUrl(s.u)}" style="width:64%;height:64%;object-fit:contain;position:relative;z-index:1" onerror="this.outerHTML='${old}'">`;s.c='#fff;color:#111'});
+APPS.web.i=`<img src="${favUrl('https://www.google.com')}" style="width:64%;height:64%;object-fit:contain;position:relative;z-index:1" onerror="this.outerHTML='◎'">`;APPS.web.c='#fff;color:#111';APPS.web.n='Google';
 function icon(a){return `<div class="ic" style="background:${a.c}">${a.i}</div>`}
 function appHtml(id){if(APPS[id])return `<div class="app" onclick="open1('${id}')">${icon(APPS[id])}<span>${APPS[id].n}</span></div>`;
  const s=STORE.find(x=>x.id===id)||(S.custom||[]).find(x=>x.id===id);if(!s)return'';return `<div class="app" onclick="web('${esc(s.u)}')">${icon(s)}<span>${esc(s.n)}</span></div>`}

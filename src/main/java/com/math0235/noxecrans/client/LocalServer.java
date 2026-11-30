@@ -83,6 +83,99 @@ public final class LocalServer {
         return "application/octet-stream";
     }
 
+    private static void send(OutputStream out, int code, String type, byte[] body) throws java.io.IOException {
+        String h = "HTTP/1.1 " + code + " X\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length
+                + "\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n";
+        out.write(h.getBytes(StandardCharsets.ISO_8859_1));
+        out.write(body);
+        out.flush();
+    }
+
+    private static byte[] readBody(InputStream in, long len, long max) throws java.io.IOException {
+        if (len <= 0) return new byte[0];
+        if (len > max) throw new java.io.IOException("trop gros");
+        return in.readNBytes((int) len);
+    }
+
+    /** Sauvegarde de la machine Linux (dans noxecrans/os/sauvegarde, rien ailleurs). */
+    private static void saveVm(InputStream in, long len, OutputStream out) throws java.io.IOException {
+        if (len <= 0 || len > 1_200_000_000L) { send(out, 413, "text/plain", new byte[0]); return; }
+        Path dir = Library.base().resolve("os/sauvegarde");
+        Files.createDirectories(dir);
+        Path tmp = dir.resolve("linux.state.tmp");
+        try (OutputStream f = Files.newOutputStream(tmp)) {
+            byte[] buf = new byte[1 << 16];
+            long left = len;
+            while (left > 0) {
+                int n = in.read(buf, 0, (int) Math.min(buf.length, left));
+                if (n < 0) break;
+                f.write(buf, 0, n);
+                left -= n;
+            }
+        }
+        Files.move(tmp, dir.resolve("linux.state"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        send(out, 200, "text/plain", "ok".getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static final java.net.http.HttpClient WEB = java.net.http.HttpClient.newBuilder()
+            .followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
+            .connectTimeout(java.time.Duration.ofSeconds(15)).build();
+
+    /** Une adresse de ton propre PC ou de ton réseau local : interdite à la machine virtuelle. */
+    private static boolean interdit(String host) {
+        try {
+            for (InetAddress a : InetAddress.getAllByName(host)) {
+                if (a.isLoopbackAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isAnyLocalAddress()
+                        || a.isMulticastAddress()) return true;
+                byte[] b = a.getAddress();
+                if (b.length == 4 && (b[0] & 0xff) == 100 && (b[1] & 0xc0) == 64) return true;     // 100.64.0.0/10
+                if (b.length == 16 && (b[0] & 0xfe) == 0xfc) return true;                         // fc00::/7
+            }
+            return false;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /**
+     * Internet pour le Linux virtuel : seulement des sites publics (http/https),
+     * jamais ton PC ni ton réseau local. La machine virtuelle ne voit pas tes fichiers.
+     */
+    private static void proxy(String method, String query, InputStream in, long len, OutputStream out) throws java.io.IOException {
+        String u = null;
+        for (String kv : query.split("&")) {
+            if (kv.startsWith("u=")) u = URLDecoder.decode(kv.substring(2), StandardCharsets.UTF_8);
+        }
+        java.net.URI uri;
+        try {
+            uri = u == null ? null : java.net.URI.create(u);
+        } catch (Exception e) {
+            uri = null;
+        }
+        if (uri == null || uri.getHost() == null || !("http".equals(uri.getScheme()) || "https".equals(uri.getScheme()))
+                || interdit(uri.getHost())) {
+            send(out, 403, "text/plain", "Interdit : seulement les sites publics".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        byte[] body = readBody(in, len, 64L << 20);
+        try {
+            var b = java.net.http.HttpRequest.newBuilder(uri).timeout(java.time.Duration.ofMinutes(3))
+                    .header("User-Agent", "Mozilla/5.0 (NOX OS; Alpine Linux)");
+            if (method.equals("POST") || method.equals("PUT")) b.method(method, java.net.http.HttpRequest.BodyPublishers.ofByteArray(body));
+            else if (method.equals("HEAD")) b.method("HEAD", java.net.http.HttpRequest.BodyPublishers.noBody());
+            else b.GET();
+            var r = WEB.send(b.build(), java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+            if (interdit(r.uri().getHost())) {
+                send(out, 403, "text/plain", new byte[0]);
+                return;
+            }
+            String type = r.headers().firstValue("content-type").orElse("application/octet-stream");
+            send(out, r.statusCode(), type, method.equals("HEAD") ? new byte[0] : r.body());
+        } catch (Exception e) {
+            send(out, 502, "text/plain", ("Erreur réseau : " + e.getMessage()).getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
     private static void handle(Socket s) {
         try (s) {
             s.setSoTimeout(20000);
@@ -104,8 +197,29 @@ public final class LocalServer {
             }
             OutputStream out = new BufferedOutputStream(s.getOutputStream());
 
-            String path = URLDecoder.decode(req[1].split("\\?")[0].split("#")[0], StandardCharsets.UTF_8);
+            String rawPath = req[1].split("#")[0];
+            String query = rawPath.contains("?") ? rawPath.substring(rawPath.indexOf('?') + 1) : "";
+            String path = URLDecoder.decode(rawPath.split("\\?")[0], StandardCharsets.UTF_8);
             String prefix = "/" + token + "/";
+            long bodyLen = 0;
+            for (String l : lines) {
+                if (l.toLowerCase(Locale.ROOT).startsWith("content-length:")) {
+                    try { bodyLen = Long.parseLong(l.substring(15).trim()); } catch (NumberFormatException ignored) { }
+                }
+            }
+            if (path.equals(prefix + "proxy")) {
+                proxy(method, query, in, bodyLen, out);
+                return;
+            }
+            if (path.equals(prefix + "vm-save") && method.equals("POST")) {
+                saveVm(in, bodyLen, out);
+                return;
+            }
+            if (path.equals(prefix + "vm-reset") && method.equals("POST")) {
+                Files.deleteIfExists(Library.base().resolve("os/sauvegarde/linux.state"));
+                send(out, 200, "text/plain", "ok".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
             Path root = Library.base().toAbsolutePath().normalize();
             Path file = path.startsWith(prefix) ? root.resolve(path.substring(prefix.length())).normalize() : null;
             if (file == null || !file.startsWith(root) || !Files.isRegularFile(file)) {

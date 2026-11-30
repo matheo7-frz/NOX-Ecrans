@@ -64,6 +64,7 @@ input,textarea,select{font-family:inherit}
 #boot{position:fixed;inset:0;background:#06040a;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .6s}
 #boot .l{font-size:84px;font-weight:900;letter-spacing:8px}#boot .l span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
 .spin{width:44px;height:44px;border:4px solid #2a1d3d;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.fav{width:1em;height:1em;object-fit:contain;vertical-align:middle;border-radius:.18em}
 </style></head><body>
 <div id="boot"><div class="l">NØX <span>OS</span></div><div class="spin"></div><div style="color:#8a7da0">Basé sur Linux • fait par math_0235</div></div>
 <div id="wall" class="w0"><div class="logo">NØX</div></div>
@@ -81,9 +82,9 @@ function save(){try{localStorage.setItem('noxos',JSON.stringify(S))}catch(e){}}
 // ---------- catalogue de l'App Store (applis web) ----------
 const STORE=[
  {id:'youtube',n:'YouTube',e:'▶️',c:'Vidéo',u:'https://www.youtube.com'},
- {id:'kick',n:'Kick (math-0235)',e:'🟩',c:'Vidéo',u:'https://kick.com/math-0235'},
+ {id:'kick',n:'Kick',e:'🟩',c:'Vidéo',u:'https://kick.com'},
  {id:'twitch',n:'Twitch',e:'💜',c:'Vidéo',u:'https://www.twitch.tv'},
- {id:'tiktok',n:'TikTok',e:'🎵',c:'Réseaux',u:'https://www.tiktok.com/@mat_0230'},
+ {id:'tiktok',n:'TikTok',e:'🎵',c:'Réseaux',u:'https://www.tiktok.com'},
  {id:'netflix',n:'Netflix',e:'🎬',c:'Vidéo',u:'https://www.netflix.com'},
  {id:'spotify',n:'Spotify',e:'🟢',c:'Musique',u:'https://open.spotify.com'},
  {id:'soundcloud',n:'SoundCloud',e:'☁️',c:'Musique',u:'https://soundcloud.com'},
@@ -96,7 +97,7 @@ const STORE=[
  {id:'maps',n:'Google Maps',e:'🗺️',c:'Outils',u:'https://www.google.com/maps'},
  {id:'wiki',n:'Wikipédia',e:'📚',c:'Outils',u:'https://fr.wikipedia.org'},
  {id:'claude',n:'Claude',e:'✳️',c:'Outils',u:'https://claude.ai'},
- {id:'github',n:'GitHub',e:'🐙',c:'Outils',u:'https://github.com/matheo7-frz'},
+ {id:'github',n:'GitHub',e:'🐙',c:'Outils',u:'https://github.com'},
  {id:'photopea',n:'Photopea (Photoshop)',e:'🖌️',c:'Outils',u:'https://www.photopea.com'},
  {id:'canva',n:'Canva',e:'🎨',c:'Outils',u:'https://www.canva.com'},
  {id:'translate',n:'Traduction',e:'🌍',c:'Outils',u:'https://translate.google.com'},
@@ -112,11 +113,15 @@ const STORE=[
  {id:'puter',n:'Puter (OS en ligne)',e:'☁️',c:'Systèmes',u:'https://puter.com'},
  {id:'win93',n:'Windows 93 (fun)',e:'🪟',c:'Systèmes',u:'https://www.windows93.net'},
 ];
+// Vraies icônes des sites (chargées depuis Internet, comme les favoris d'un navigateur)
+function fav(u,alt){let h='';try{h=new URL(u).hostname}catch(e){}
+ return `<img class="fav" src="https://www.google.com/s2/favicons?domain=${h}&sz=128" alt="" onerror="this.outerHTML='${alt}'">`}
+STORE.forEach(s=>s.e=fav(s.u,s.e));
 // ---------- applis intégrées ----------
 const APPS={
  linux:{n:'Terminal Linux',e:'🐧',open:()=>win('Terminal Linux','🐧','<iframe src="linux.html"></iframe>',900,560)},
  files:{n:'Fichiers',e:'📁',open:appFiles},
- browser:{n:'Navigateur',e:'🌐',open:appBrowser},
+ browser:{n:'Navigateur',e:fav('https://www.google.com','🌐'),open:appBrowser},
  tv:{n:'Télé NØX',e:'📺',open:()=>go('../pages/tv.html')},
  music:{n:'Musique',e:'🎵',open:appMusic},
  store:{n:'App Store',e:'🛍️',open:appStore},
