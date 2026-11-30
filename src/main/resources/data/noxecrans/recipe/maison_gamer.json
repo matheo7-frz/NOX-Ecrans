@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "OPO",
+    "CDC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:black_concrete"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "P": {
+      "item": "noxecrans:pc"
+    },
+    "D": {
+      "item": "minecraft:dark_oak_door"
+    }
+  },
+  "result": {
+    "id": "noxecrans:maison_gamer",
+    "count": 1
+  }
+}

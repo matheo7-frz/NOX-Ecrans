@@ -46,7 +46,8 @@ public final class Library {
 
     public static void init() {
         try {
-            for (String d : new String[]{"musiques", "films", "series", "pages"}) {
+            installOs();
+            for (String d : new String[]{"musiques", "films", "series", "pages", "os"}) {
                 Files.createDirectories(base().resolve(d));
             }
             generateAll();
@@ -105,6 +106,45 @@ public final class Library {
         return out;
     }
 
+    /** Adresse relative depuis le dossier pages/ ou os/ (ex : ../films/Mon%20film.mp4). */
+    private static String rel(Path f) {
+        Path r = base().toAbsolutePath().normalize().relativize(f.toAbsolutePath().normalize());
+        StringBuilder sb = new StringBuilder("..");
+        for (Path seg : r) sb.append('/').append(java.net.URLEncoder.encode(seg.toString(), StandardCharsets.UTF_8).replace("+", "%20"));
+        return sb.toString();
+    }
+
+    // ---------- NØX OS ----------
+    private static final String OS_VERSION = "1";
+    private static final String[] OS_FILES = {"lib/LICENSE-v86.txt", "lib/LICENSE-xterm.txt", "lib/addon-fit.js", "lib/libv86.js", "lib/v86.wasm", "lib/xterm.css", "lib/xterm.js", "linux.html", "linux/LICENSE-image.txt", "linux/PROVENANCE.md", "linux/bzimage", "linux/initrd.img", "linux/seabios.bin", "linux/vgabios.bin"};
+
+    /** Copie NØX OS (et le Linux virtuel) du mod vers noxecrans/os, une seule fois. */
+    public static void installOs() {
+        Thread t = new Thread(() -> {
+            try {
+                Path os = base().resolve("os");
+                Path ver = os.resolve(".version");
+                if (Files.exists(ver) && Files.readString(ver).trim().equals(OS_VERSION)) return;
+                for (String f : OS_FILES) {
+                    try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/os/" + f)) {
+                        if (in == null) continue;
+                        Path dest = os.resolve(f);
+                        Files.createDirectories(dest.getParent());
+                        Files.copy(in, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
+                Files.writeString(ver, OS_VERSION);
+            } catch (Exception ignored) {
+            }
+        }, "NOX-installation-OS");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    public static String osUri() {
+        return LocalServer.base() + "os/index.html";
+    }
+
     private static Path rootOf(String kind, Path f) {
         for (Path r : folders(kind)) if (f.startsWith(r)) return r;
         return f.getParent();
@@ -124,7 +164,7 @@ public final class Library {
         for (Path f : scan("films", VIDEO, 3)) {
             JsonObject o = new JsonObject();
             o.addProperty("t", cleanTitle(nice(f)));
-            o.addProperty("u", f.toUri().toString());
+            o.addProperty("u", rel(f));
             films.add(o);
         }
         data.add("films", films);
@@ -170,7 +210,7 @@ public final class Library {
                     if (file.toUpperCase(Locale.ROOT).contains("FINAL")) title += " (final)";
                     JsonObject eo = new JsonObject();
                     eo.addProperty("t", title);
-                    eo.addProperty("u", e.toUri().toString());
+                    eo.addProperty("u", rel(e));
                     ea.add(eo);
                 }
                 seo.add("e", ea);
@@ -185,7 +225,7 @@ public final class Library {
         for (Path f : scan("musiques", AUDIO, 3)) {
             JsonObject o = new JsonObject();
             o.addProperty("t", nice(f));
-            o.addProperty("u", f.toUri().toString());
+            o.addProperty("u", rel(f));
             musiques.add(o);
         }
         data.add("musiques", musiques);
@@ -195,6 +235,13 @@ public final class Library {
             String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());
             Files.createDirectories(base().resolve("pages"));
             Files.writeString(base().resolve("pages").resolve("tv.html"), html, StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+        }
+        try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/os/index.html")) {
+            if (in == null) return;
+            String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());
+            Files.createDirectories(base().resolve("os"));
+            Files.writeString(base().resolve("os").resolve("index.html"), html, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
         }
     }

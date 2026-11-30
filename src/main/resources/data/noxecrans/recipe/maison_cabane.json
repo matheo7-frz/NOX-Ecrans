@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "PLP",
+    "PDP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:oak_leaves"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "D": {
+      "item": "minecraft:ladder"
+    }
+  },
+  "result": {
+    "id": "noxecrans:maison_cabane",
+    "count": 1
+  }
+}

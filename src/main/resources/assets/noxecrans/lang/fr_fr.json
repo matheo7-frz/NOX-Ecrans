@@ -1,11 +1,11 @@
 {
   "block.noxecrans.ecran": "Écran",
-  "block.noxecrans.pc": "PC gamer",
+  "block.noxecrans.pc": "PC gamer (NØX OS)",
   "item.noxecrans.telecommande": "Télécommande",
   "block.noxecrans.tele": "Télé NØX",
   "key.noxecrans.cinema": "Mode cinéma (télé en plein écran)",
   "key.categories.noxecrans": "NØX",
-  "block.noxecrans.pc_portable": "PC portable",
+  "block.noxecrans.pc_portable": "PC portable (NØX OS)",
   "block.noxecrans.tour_gamer": "Tour gamer RGB",
   "block.noxecrans.bureau": "Bureau en bois",
   "block.noxecrans.bureau_gaming": "Bureau gaming",
@@ -18,5 +18,8 @@
   "item.noxecrans.maison_moderne": "Maison moderne (préfabriquée)",
   "item.noxecrans.maison_chalet": "Chalet (préfabriqué)",
   "entity.noxecrans.siege": "Siège",
-  "key.noxecrans.emotes": "Emotes (danses)"
+  "key.noxecrans.emotes": "Emotes (danses)",
+  "item.noxecrans.maison_cabane": "Cabane dans l'arbre (préfabriquée)",
+  "item.noxecrans.maison_villa": "Villa avec piscine (préfabriquée)",
+  "item.noxecrans.maison_gamer": "Maison gamer (préfabriquée)"
 }

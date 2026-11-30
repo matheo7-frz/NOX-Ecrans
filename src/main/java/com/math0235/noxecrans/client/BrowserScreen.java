@@ -69,15 +69,17 @@ public class BrowserScreen extends Screen {
         }
 
         if (owned) {
-            addressBar = new EditBox(font, 52, 2, width - 110, 20, Component.literal("Adresse"));
+            addressBar = new EditBox(font, 76, 2, width - 134, 20, Component.literal("Adresse"));
             addressBar.setMaxLength(2048);
             addressBar.setHint(Component.literal("Tape une adresse ou une recherche..."));
             addressBar.setValue(startUrl);
             addRenderableWidget(addressBar);
-            addRenderableWidget(Button.builder(Component.literal("<"), b -> { if (browser != null) browser.goBack(); })
+            addRenderableWidget(Button.builder(Component.literal("⌂"), b -> { if (browser != null) browser.loadURL(Library.osUri()); })
                     .bounds(2, 2, 22, 20).build());
-            addRenderableWidget(Button.builder(Component.literal(">"), b -> { if (browser != null) browser.goForward(); })
+            addRenderableWidget(Button.builder(Component.literal("<"), b -> { if (browser != null) browser.goBack(); })
                     .bounds(26, 2, 22, 20).build());
+            addRenderableWidget(Button.builder(Component.literal(">"), b -> { if (browser != null) browser.goForward(); })
+                    .bounds(50, 2, 22, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Aller"), b -> go())
                     .bounds(width - 54, 2, 52, 20).build());
         }

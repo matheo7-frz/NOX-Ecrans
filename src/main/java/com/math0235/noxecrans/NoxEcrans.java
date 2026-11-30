@@ -44,7 +44,7 @@ public class NoxEcrans implements ModInitializer {
     public static final Block PC = new PcBlock(BlockBehaviour.Properties.of()
             .strength(1.5f).sound(SoundType.METAL).noOcclusion(), box(1, 0, 2, 15, 13, 12));
     public static final Block PC_PORTABLE = new PcBlock(BlockBehaviour.Properties.of()
-            .strength(1.0f).sound(SoundType.METAL).noOcclusion(), box(3, 0, 3, 13, 8, 11));
+            .strength(1.0f).sound(SoundType.METAL).noOcclusion(), box(2, 0, 3.5, 14, 9, 12));
 
     // ---------- Meubles ----------
     private static BlockBehaviour.Properties meuble(SoundType s) {

@@ -1,11 +1,11 @@
 {
   "block.noxecrans.ecran": "Screen",
-  "block.noxecrans.pc": "Gaming PC",
+  "block.noxecrans.pc": "Gaming PC (NØX OS)",
   "item.noxecrans.telecommande": "Remote",
   "block.noxecrans.tele": "NØX TV",
   "key.noxecrans.cinema": "Cinema mode (fullscreen TV)",
   "key.categories.noxecrans": "NØX",
-  "block.noxecrans.pc_portable": "Laptop",
+  "block.noxecrans.pc_portable": "Laptop (NØX OS)",
   "block.noxecrans.tour_gamer": "RGB Gaming Tower",
   "block.noxecrans.bureau": "Wooden Desk",
   "block.noxecrans.bureau_gaming": "Gaming Desk",
@@ -18,5 +18,8 @@
   "item.noxecrans.maison_moderne": "Modern House (prefab)",
   "item.noxecrans.maison_chalet": "Chalet (prefab)",
   "entity.noxecrans.siege": "Seat",
-  "key.noxecrans.emotes": "Emotes"
+  "key.noxecrans.emotes": "Emotes",
+  "item.noxecrans.maison_cabane": "Treehouse (prefab)",
+  "item.noxecrans.maison_villa": "Pool Villa (prefab)",
+  "item.noxecrans.maison_gamer": "Gamer House (prefab)"
 }

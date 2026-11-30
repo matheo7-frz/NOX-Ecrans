@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Terminal Linux — NØX OS</title>
+<link rel="stylesheet" href="lib/xterm.css">
+<style>
+html,body{margin:0;height:100%;background:#0d0a14;color:#ddd;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden}
+#bar{height:38px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#17111f;border-bottom:1px solid #2c2140;font-size:14px}
+#bar b{color:#c07bff}#st{margin-left:auto;color:#9a8db0}
+button{background:#2a1d3d;color:#fff;border:1px solid #4a3470;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:13px}
+button:hover{background:#3a2856}
+#term{position:absolute;top:39px;left:0;right:0;bottom:0;padding:6px}
+#boot{position:absolute;inset:39px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0a14;z-index:2}
+#boot .l{font-size:34px;font-weight:900;letter-spacing:2px}#boot .l span{color:#c07bff}
+#pb{width:320px;height:6px;background:#241a33;border-radius:3px;overflow:hidden}#pb div{height:100%;width:0;background:linear-gradient(90deg,#b050ff,#ff4fd8);transition:width .3s}
+</style></head><body>
+<div id="bar">🐧 <b>Terminal Linux</b> Alpine Linux dans NØX OS — isolé de ton vrai PC
+<button onclick="restart()">⟳ Redémarrer Linux</button><span id="st">démarrage…</span></div>
+<div id="boot"><div class="l">NØX <span>OS</span></div><div id="msg">Démarrage de Linux…</div><div id="pb"><div></div></div>
+<div style="color:#776b8c;font-size:13px">Machine virtuelle : rien de ce que tu fais ici ne touche ton Windows</div></div>
+<div id="term"></div>
+<script src="lib/xterm.js"></script><script src="lib/addon-fit.js"></script><script src="lib/libv86.js"></script>
+<script>
+const term=new Terminal({fontFamily:'Consolas, "DejaVu Sans Mono", monospace',fontSize:16,cursorBlink:true,
+  theme:{background:'#0d0a14',foreground:'#e8e0f5',cursor:'#c07bff',magenta:'#c07bff',brightMagenta:'#e0a8ff',cyan:'#5fd7ff'}});
+const fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(document.getElementById('term'));fit.fit();
+window.addEventListener('resize',()=>{fit.fit();sendSize()});
+let emu=null,buf='',ready=false;
+const BANNER="clear; printf '\\033[1;35m  _   _  ___  __  __    ___  ____\\n | \\\\ | |/ _ \\\\ \\\\ \\\\/ /   / _ \\\\/ ___|\\n |  \\\\| | | | | \\\\  /   | | | \\\\___ \\\\\\n | |\\\\  | |_| | /  \\\\   | |_| |___) |\\n |_| \\\\_|\\\\___/ /_/\\\\_\\\\   \\\\___/|____/\\033[0m\\n\\n  Bienvenue sur \\033[1;35mNOX OS\\033[0m (Alpine Linux) - fait par math_0235\\n  Essaie : ls, python3, git, nano, top, neofetch-nox\\n  Tout est isolé : ton vrai PC ne risque rien.\\n\\n'; ";
+const INIT="stty -echo 2>/dev/null; mount -t proc proc /proc 2>/dev/null; mount -t sysfs sys /sys 2>/dev/null; mount -t devtmpfs dev /dev 2>/dev/null; "+
+ "hostname nox-os; export HOME=/root TERM=xterm-256color LANG=C.UTF-8 PS1='\\[\\e[1;35m\\]nox\\[\\e[0m\\]@\\[\\e[1;36m\\]nox-os\\[\\e[0m\\]:\\[\\e[1;34m\\]\\w\\[\\e[0m\\]\\$ '; cd /root 2>/dev/null; "+
+ "printf '#!/bin/sh\\necho; echo \"  \\033[1;35mNOX OS\\033[0m\"; echo \"  OS: Alpine Linux $(cat /etc/alpine-release)\"; echo \"  Noyau: $(uname -r)\"; echo \"  RAM: $(free -m | awk \\x27/Mem/{print $2}\\x27) Mo\"; echo \"  Shell: bash\"; echo\\n' > /usr/local/bin/neofetch-nox 2>/dev/null; chmod +x /usr/local/bin/neofetch-nox 2>/dev/null; "+
+ BANNER+"stty echo 2>/dev/null; exec setsid -c bash --norc\n";
+function sendSize(){if(ready&&emu)emu.serial0_send('stty cols '+term.cols+' rows '+term.rows+' 2>/dev/null\n')}
+function progress(p,m){document.querySelector('#pb div').style.width=p+'%';if(m)document.getElementById('msg').textContent=m}
+function start(){
+ buf='';ready=false;document.getElementById('boot').style.display='flex';progress(10,'Chargement du noyau Linux…');
+ emu=new V86({wasm_path:'lib/v86.wasm',memory_size:512*1024*1024,vga_memory_size:8*1024*1024,
+  bios:{url:'linux/seabios.bin'},vga_bios:{url:'linux/vgabios.bin'},bzimage:{url:'linux/bzimage'},initrd:{url:'linux/initrd.img'},
+  cmdline:'console=ttyS0,115200 quiet loglevel=3 rdinit=/bin/sh panic=-1 acpi=off pci=nomsi',autostart:true,disable_keyboard:true,disable_mouse:true});
+ emu.add_listener('download-progress',e=>{if(e.total)progress(10+70*e.loaded/e.total,'Chargement de Linux… '+Math.round(100*e.loaded/e.total)+' %')});
+ emu.add_listener('emulator-started',()=>progress(85,'Démarrage du système…'));
+ emu.add_listener('serial0-output-byte',b=>{const c=String.fromCharCode(b);
+  if(!ready){buf+=c;if(/[#$] $/.test(buf)){ready=true;emu.serial0_send(INIT);setTimeout(()=>{document.getElementById('boot').style.display='none';sendSize();term.focus()},900);
+   document.getElementById('st').textContent='en marche';progress(100,'Prêt !')}return}
+  term.write(Uint8Array.of(b))});
+}
+term.onData(d=>{if(emu&&ready)emu.serial0_send(d)});
+function restart(){try{emu&&emu.destroy()}catch(e){}term.reset();start()}
+start();
+</script></body></html>

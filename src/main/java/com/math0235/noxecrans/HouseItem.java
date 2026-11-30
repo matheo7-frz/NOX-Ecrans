@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -27,15 +29,20 @@ import net.minecraft.world.level.block.state.properties.Half;
  */
 public class HouseItem extends Item {
     public enum Type {
-        MODERNE("moderne", "Maison moderne"),
-        CHALET("chalet", "Chalet");
+        MODERNE("moderne", "Maison moderne", 13),
+        CHALET("chalet", "Chalet", 9),
+        CABANE("cabane", "Cabane dans l'arbre", 11),
+        VILLA("villa", "Villa avec piscine", 17),
+        GAMER("gamer", "Maison gamer", 11);
 
         final String id;
         final String nom;
+        final int largeur;
 
-        Type(String id, String nom) {
+        Type(String id, String nom, int largeur) {
             this.id = id;
             this.nom = nom;
+            this.largeur = largeur;
         }
     }
 
@@ -51,11 +58,16 @@ public class HouseItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
             Direction f = player.getDirection();
-            int w = type == Type.MODERNE ? 13 : 9;
+            int w = type.largeur;
             BlockPos origin = player.blockPosition().below().relative(f, 2).relative(f.getClockWise(), -(w / 2));
             Builder b = new Builder(level, origin, f);
-            if (type == Type.MODERNE) moderne(b);
-            else chalet(b);
+            switch (type) {
+                case MODERNE -> moderne(b);
+                case CHALET -> chalet(b);
+                case CABANE -> cabane(b);
+                case VILLA -> villa(b);
+                case GAMER -> gamer(b);
+            }
             if (!player.getAbilities().instabuild) stack.shrink(1);
             player.displayClientMessage(Component.literal("§d" + type.nom + " construite ! §7(fait par math_0235)"), true);
         }
@@ -289,5 +301,193 @@ public class HouseItem extends Item {
         b.meuble(7, 2, 2, NoxEcrans.PC_PORTABLE, 'L');
         b.meuble(6, 1, 2, NoxEcrans.LAMPE, 'B');
         b.set(1, 1, D - 1, Blocks.POTTED_SPRUCE_SAPLING);
+    }
+
+    // ---------- Cabane dans l'arbre (11 x 11) ----------
+    private static void cabane(Builder b) {
+        int W = 10, D = 10;
+        b.terrain(W + 1, 20, D + 1);
+        b.fill(0, 0, 0, W, 0, D, Blocks.GRASS_BLOCK);
+        // Le grand arbre (tronc 2x2) et ses racines
+        b.fill(5, 1, 5, 6, 16, 6, Blocks.OAK_LOG);
+        b.set(4, 1, 5, Blocks.OAK_WOOD); b.set(7, 1, 6, Blocks.OAK_WOOD); b.set(6, 1, 4, Blocks.OAK_WOOD); b.set(5, 1, 7, Blocks.OAK_WOOD);
+        // Poteaux qui tiennent la plateforme
+        for (int[] c : new int[][]{{2, 2}, {9, 2}, {2, 9}, {9, 9}}) b.fill(c[0], 1, c[1], c[0], 6, c[1], Blocks.DARK_OAK_FENCE);
+        // Plateforme ronde + garde-corps + lanternes
+        for (int x = 0; x <= W; x++) {
+            for (int z = 0; z <= D; z++) {
+                double dx = x - 5.5, dz = z - 5.5, r = Math.sqrt(dx * dx + dz * dz);
+                if (r <= 5.6 && !(x >= 5 && x <= 6 && z >= 5 && z <= 6)) b.set(x, 7, z, Blocks.SPRUCE_PLANKS);
+                if (r > 4.6 && r <= 5.6) {
+                    b.set(x, 8, z, Blocks.SPRUCE_FENCE);
+                    if ((x + z) % 4 == 0) b.set(x, 9, z, Blocks.LANTERN);
+                }
+            }
+        }
+        // La cabane
+        for (int y = 8; y <= 11; y++) {
+            for (int x = 3; x <= 8; x++) { b.set(x, y, 3, Blocks.SPRUCE_PLANKS); b.set(x, y, 8, Blocks.SPRUCE_PLANKS); }
+            for (int z = 3; z <= 8; z++) { b.set(3, y, z, Blocks.SPRUCE_PLANKS); b.set(8, y, z, Blocks.SPRUCE_PLANKS); }
+            b.set(3, y, 3, Blocks.SPRUCE_LOG); b.set(8, y, 3, Blocks.SPRUCE_LOG); b.set(3, y, 8, Blocks.SPRUCE_LOG); b.set(8, y, 8, Blocks.SPRUCE_LOG);
+        }
+        b.fill(4, 9, 3, 5, 10, 3, Blocks.GLASS);
+        b.fill(3, 9, 5, 3, 10, 6, Blocks.GLASS);
+        b.fill(8, 9, 5, 8, 10, 6, Blocks.GLASS);
+        b.fill(4, 9, 8, 7, 10, 8, Blocks.GLASS);
+        b.porte(7, 8, 3, Blocks.SPRUCE_DOOR, 'B');
+        // Toit en pyramide
+        b.fill(2, 12, 2, 9, 12, 9, Blocks.DARK_OAK_PLANKS);
+        b.fill(3, 13, 3, 8, 13, 8, Blocks.DARK_OAK_PLANKS);
+        b.fill(4, 14, 4, 7, 14, 7, Blocks.DARK_OAK_PLANKS);
+        b.fill(5, 12, 5, 6, 16, 6, Blocks.OAK_LOG);
+        // Échelle qui monte le long du tronc jusque dans la cabane
+        for (int y = 1; y <= 8; y++) b.set(5, y, 4, b.facing(Blocks.LADDER, 'B'));
+        // Feuillage
+        BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        for (int x = -1; x <= W + 1; x++)
+            for (int y = 13; y <= 20; y++)
+                for (int z = -1; z <= D + 1; z++) {
+                    double dx = (x - 5.5) / 6.5, dy = (y - 16.5) / 3.8, dz = (z - 5.5) / 6.5;
+                    if (dx * dx + dy * dy + dz * dz <= 1 && b.level.getBlockState(b.p(x, y, z)).isAir()) b.set(x, y, z, leaves);
+                }
+        // Intérieur
+        b.lit(4, 8, 6, Blocks.GREEN_BED, 'F');
+        b.meuble(7, 8, 7, NoxEcrans.BUREAU, 'B');
+        b.meuble(7, 9, 7, NoxEcrans.PC_PORTABLE, 'B');
+        b.meuble(7, 8, 5, NoxEcrans.FAUTEUIL, 'L');
+        b.meuble(4, 8, 4, NoxEcrans.LAMPE, 'F');
+        b.set(6, 11, 4, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        // Fleurs autour
+        Block[] fleurs = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY};
+        for (int i = 0; i <= W; i += 2) { b.set(i, 1, 0, fleurs[i % 4]); b.set(i, 1, D, fleurs[(i + 1) % 4]); }
+    }
+
+    // ---------- Villa avec piscine (17 x 17) ----------
+    private static void villa(Builder b) {
+        int W = 16, D = 16;
+        b.terrain(W + 1, 12, D + 1);
+        b.fill(-1, 0, -1, W + 1, 0, D + 1, Blocks.SMOOTH_STONE);
+        // Piscine éclairée
+        b.fill(1, -3, -1, 15, 0, 4, Blocks.PRISMARINE_BRICKS);
+        b.fill(2, -2, 0, 14, 0, 3, Blocks.WATER);
+        for (int x : new int[]{4, 8, 12}) b.set(x, -3, 1, Blocks.SEA_LANTERN);
+        b.fill(1, 0, -1, 15, 0, -1, Blocks.SMOOTH_QUARTZ);
+        b.fill(1, 0, 4, 15, 0, 4, Blocks.SMOOTH_QUARTZ);
+        b.fill(1, 0, 0, 1, 0, 3, Blocks.SMOOTH_QUARTZ);
+        b.fill(15, 0, 0, 15, 0, 3, Blocks.SMOOTH_QUARTZ);
+        b.meuble(16, 1, 1, NoxEcrans.FAUTEUIL, 'L');
+        b.meuble(16, 1, 2, NoxEcrans.FAUTEUIL, 'L');
+        b.meuble(0, 1, 1, NoxEcrans.FAUTEUIL, 'R');
+        b.meuble(0, 1, 2, NoxEcrans.FAUTEUIL, 'R');
+        // Maison sur 2 étages (z de 5 à 16)
+        int z0 = 5;
+        b.fill(0, 0, z0, W, 0, D, Blocks.SMOOTH_QUARTZ);
+        for (int y = 1; y <= 9; y++) {
+            Block wall = y == 5 ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
+            for (int x = 0; x <= W; x++) { b.set(x, y, z0, wall); b.set(x, y, D, wall); }
+            for (int z = z0; z <= D; z++) { b.set(0, y, z, wall); b.set(W, y, z, wall); }
+        }
+        b.fill(1, 5, z0 + 1, W - 1, 5, D - 1, Blocks.SMOOTH_QUARTZ);          // plafond / sol de l'étage
+        b.fill(-1, 10, z0 - 1, W + 1, 10, D + 1, Blocks.SMOOTH_QUARTZ);       // toit plat
+        b.fill(-1, 10, z0 - 1, W + 1, 10, z0 - 1, Blocks.BLACK_CONCRETE);
+        // Baies vitrées
+        b.fill(2, 1, z0, 14, 4, z0, Blocks.GLASS);
+        b.fill(1, 6, z0, 15, 9, z0, Blocks.GLASS);
+        b.fill(0, 2, z0 + 2, 0, 3, D - 2, Blocks.GLASS);
+        b.fill(W, 2, z0 + 2, W, 3, D - 2, Blocks.GLASS);
+        b.fill(0, 7, z0 + 2, 0, 8, D - 2, Blocks.GLASS);
+        b.fill(W, 7, z0 + 2, W, 8, D - 2, Blocks.GLASS);
+        b.fill(3, 2, D, 13, 3, D, Blocks.GLASS);
+        b.fill(3, 7, D, 13, 8, D, Blocks.GLASS);
+        b.porte(8, 1, z0, Blocks.DARK_OAK_DOOR, 'B');
+        b.fill(8, 3, z0, 8, 4, z0, Blocks.WHITE_CONCRETE);
+        // Escalier vers l'étage
+        for (int k = 1; k <= 4; k++) {
+            for (int x = 1; x <= 2; x++) {
+                b.set(x, k, z0 + 1 + k, b.facing(Blocks.QUARTZ_STAIRS, 'F').setValue(StairBlock.HALF, Half.BOTTOM));
+                b.set(x, 5, z0 + 1 + k, Blocks.AIR);
+            }
+        }
+        // Lumières
+        for (int x : new int[]{5, 9, 13})
+            for (int z : new int[]{8, 13}) { b.set(x, 5, z, Blocks.SEA_LANTERN); b.set(x, 10, z, Blocks.SEA_LANTERN); }
+        // Rez-de-chaussée : salon avec télé 4x2
+        for (int z = 9; z <= 12; z++) {
+            b.meuble(W - 1, 1, z, NoxEcrans.MEUBLE_TV, 'L');
+            b.meuble(W - 1, 2, z, NoxEcrans.TELE, 'L');
+            b.meuble(W - 1, 3, z, NoxEcrans.TELE, 'L');
+            b.meuble(11, 1, z, NoxEcrans.CANAPE, 'R');
+        }
+        b.fill(12, 1, 9, 14, 1, 12, Blocks.WHITE_CARPET);
+        b.meuble(13, 1, 10, NoxEcrans.TABLE_BASSE, 'R');
+        b.meuble(13, 1, 11, NoxEcrans.TABLE_BASSE, 'R');
+        b.meuble(12, 1, 8, NoxEcrans.FAUTEUIL, 'R');
+        b.meuble(12, 1, 13, NoxEcrans.FAUTEUIL, 'R');
+        b.meuble(W - 1, 1, 14, NoxEcrans.LAMPE, 'L');
+        // Cuisine au fond
+        b.meuble(4, 1, D - 1, Blocks.SMOKER, 'B');
+        b.meuble(5, 1, D - 1, Blocks.FURNACE, 'B');
+        b.set(6, 1, D - 1, Blocks.CRAFTING_TABLE);
+        b.set(7, 1, D - 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        b.set(8, 1, D - 1, Blocks.BARREL);
+        b.set(9, 1, D - 1, Blocks.BARREL);
+        b.meuble(6, 1, 12, NoxEcrans.TABLE_BASSE, 'F');
+        b.meuble(5, 1, 12, NoxEcrans.FAUTEUIL, 'R');
+        b.meuble(7, 1, 12, NoxEcrans.FAUTEUIL, 'L');
+        // Étage : chambre
+        b.lit(13, 6, 12, Blocks.WHITE_BED, 'F');
+        b.lit(14, 6, 12, Blocks.WHITE_BED, 'F');
+        b.meuble(12, 6, 14, NoxEcrans.LAMPE, 'B');
+        // Étage : salle gaming avec grand écran
+        b.meuble(4, 6, D - 1, NoxEcrans.BUREAU_GAMING, 'B');
+        b.meuble(5, 6, D - 1, NoxEcrans.BUREAU_GAMING, 'B');
+        b.meuble(4, 7, D - 1, NoxEcrans.PC, 'B');
+        b.meuble(5, 7, D - 1, NoxEcrans.PC_PORTABLE, 'B');
+        b.meuble(6, 6, D - 1, NoxEcrans.TOUR_GAMER, 'B');
+        b.meuble(4, 6, D - 2, NoxEcrans.FAUTEUIL_GAMING, 'F');
+        for (int z = 12; z <= 14; z++) {
+            b.meuble(1, 7, z, NoxEcrans.ECRAN, 'R');
+            b.meuble(1, 8, z, NoxEcrans.ECRAN, 'R');
+        }
+        b.meuble(4, 6, 12, NoxEcrans.CANAPE, 'L');
+        b.meuble(4, 6, 13, NoxEcrans.CANAPE, 'L');
+        b.set(W - 1, 6, z0 + 1, Blocks.POTTED_BAMBOO);
+        b.set(W - 1, 1, z0 + 1, Blocks.POTTED_BAMBOO);
+    }
+
+    // ---------- Maison gamer néon (11 x 9) ----------
+    private static void gamer(Builder b) {
+        int W = 10, D = 8;
+        b.terrain(W + 1, 8, D + 1);
+        b.fill(0, 0, 0, W, 0, D, Blocks.BLACK_CONCRETE);
+        for (int y = 1; y <= 5; y++) {
+            Block wall = y == 4 ? Blocks.CRYING_OBSIDIAN : Blocks.BLACK_CONCRETE;
+            for (int x = 0; x <= W; x++) { b.set(x, y, 0, wall); b.set(x, y, D, wall); }
+            for (int z = 0; z <= D; z++) { b.set(0, y, z, wall); b.set(W, y, z, wall); }
+        }
+        b.fill(-1, 6, -1, W + 1, 6, D + 1, Blocks.BLACK_CONCRETE);
+        for (int x : new int[]{3, 7}) for (int z : new int[]{2, 6}) b.set(x, 6, z, Blocks.SEA_LANTERN);
+        b.fill(2, 2, 0, 3, 3, 0, Blocks.PURPLE_STAINED_GLASS);
+        b.fill(7, 2, 0, 8, 3, 0, Blocks.PURPLE_STAINED_GLASS);
+        b.porte(5, 1, 0, Blocks.DARK_OAK_DOOR, 'B');
+        // Sol en damier violet et noir
+        for (int x = 1; x < W; x++) for (int z = 1; z < D; z++) b.set(x, 1, z, (x + z) % 2 == 0 ? Blocks.PURPLE_CARPET : Blocks.BLACK_CARPET);
+        // Écran géant 5x3 au fond + meuble + canapé
+        for (int x = 3; x <= 7; x++) {
+            b.meuble(x, 1, D - 1, NoxEcrans.MEUBLE_TV, 'B');
+            for (int y = 2; y <= 4; y++) b.meuble(x, y, D - 1, NoxEcrans.ECRAN, 'B');
+            b.meuble(x, 1, 4, NoxEcrans.CANAPE, 'F');
+        }
+        // Deux postes gaming
+        b.meuble(1, 1, 2, NoxEcrans.BUREAU_GAMING, 'R');
+        b.meuble(1, 2, 2, NoxEcrans.PC, 'R');
+        b.meuble(2, 1, 2, NoxEcrans.FAUTEUIL_GAMING, 'L');
+        b.meuble(1, 1, 3, NoxEcrans.TOUR_GAMER, 'R');
+        b.meuble(W - 1, 1, 2, NoxEcrans.BUREAU_GAMING, 'L');
+        b.meuble(W - 1, 2, 2, NoxEcrans.PC_PORTABLE, 'L');
+        b.meuble(W - 2, 1, 2, NoxEcrans.FAUTEUIL_GAMING, 'R');
+        b.meuble(W - 1, 1, 3, NoxEcrans.TOUR_GAMER, 'L');
+        b.meuble(W - 1, 1, 6, NoxEcrans.LAMPE, 'L');
+        b.meuble(1, 1, 6, NoxEcrans.LAMPE, 'R');
     }
 }

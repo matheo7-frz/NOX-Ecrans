@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>NØX OS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:'Segoe UI',Ubuntu,Arial,sans-serif;color:#fff;user-select:none}
+:root{--acc:#b050ff;--acc2:#ff4fd8}
+#wall{position:fixed;inset:0;transition:background 1s}
+.w0{background:radial-gradient(circle at 20% 25%,#6a1fb0 0,transparent 45%),radial-gradient(circle at 80% 70%,#c2187a 0,transparent 45%),radial-gradient(circle at 50% 110%,#1d4fd0 0,transparent 55%),#0a0612}
+.w1{background:linear-gradient(160deg,#0f2027,#203a43,#2c5364)}
+.w2{background:radial-gradient(circle at 70% 30%,#ff6a3d 0,transparent 40%),radial-gradient(circle at 20% 80%,#7a1bff 0,transparent 50%),#120818}
+.w3{background:linear-gradient(135deg,#000 0,#1a0033 50%,#000 100%)}
+.w4{background:radial-gradient(ellipse at bottom,#1b2735 0,#090a0f 100%)}
+#wall .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;letter-spacing:10px;color:rgba(255,255,255,.06)}
+/* barre du haut (style GNOME) */
+#top{position:fixed;top:0;left:0;right:0;height:34px;background:rgba(8,5,14,.82);backdrop-filter:blur(10px);display:flex;align-items:center;padding:0 12px;gap:14px;z-index:900;font-size:15px}
+#act{font-weight:700;padding:4px 12px;border-radius:14px;cursor:pointer}#act:hover{background:rgba(255,255,255,.12)}
+#clock{position:absolute;left:50%;transform:translateX(-50%);font-weight:600}
+#tray{margin-left:auto;display:flex;gap:12px;align-items:center;opacity:.9}
+/* icônes du bureau */
+#icons{position:fixed;top:50px;left:16px;bottom:96px;display:flex;flex-direction:column;flex-wrap:wrap;gap:8px;align-content:flex-start;z-index:1}
+.ico{width:92px;padding:8px 4px;border-radius:10px;text-align:center;cursor:pointer;font-size:13px;text-shadow:0 1px 3px #000}
+.ico:hover{background:rgba(255,255,255,.14)}
+.ico .e{font-size:40px;display:block;margin-bottom:4px}
+/* dock */
+#dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px 12px;background:rgba(18,12,28,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:20px;z-index:900}
+.dk{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;position:relative;transition:transform .15s;background:rgba(255,255,255,.06)}
+.dk:hover{transform:translateY(-8px) scale(1.12);background:rgba(255,255,255,.14)}
+.dk.on:after{content:'';position:absolute;bottom:-6px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.dk .tip{position:absolute;bottom:72px;background:#1d1429;padding:4px 10px;border-radius:6px;font-size:13px;white-space:nowrap;display:none}
+.dk:hover .tip{display:block}
+/* fenêtres */
+.win{position:fixed;background:#16101f;border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;z-index:10;min-width:280px;min-height:160px;animation:pop .18s}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.win.max{left:0!important;top:34px!important;width:100vw!important;height:calc(100vh - 34px)!important;border-radius:0}
+.tb{height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1f1630;cursor:move;flex:0 0 auto}
+.tb .t{flex:1;font-weight:600;font-size:15px}
+.bt{width:16px;height:16px;border-radius:50%;cursor:pointer;border:0}
+.bt.c{background:#ff5f57}.bt.m{background:#febc2e}.bt.x{background:#28c840}
+.body{flex:1;overflow:auto;position:relative;user-select:text}
+.body iframe{width:100%;height:100%;border:0;background:#0d0a14}
+/* menu activités */
+#menu{position:fixed;inset:34px 0 0 0;background:rgba(8,5,14,.86);backdrop-filter:blur(16px);z-index:950;display:none;flex-direction:column;align-items:center;padding-top:40px}
+#search{width:520px;font-size:20px;padding:12px 20px;border-radius:24px;border:1px solid #3a2856;background:#1a1226;color:#fff;outline:none}
+#grid{display:grid;grid-template-columns:repeat(6,120px);gap:18px;margin-top:36px}
+#grid .ico{width:120px}
+/* applis */
+.pad{padding:18px}
+h2{font-size:22px;margin-bottom:12px}
+input,textarea,select{font-family:inherit}
+.in{background:#0f0a17;color:#fff;border:1px solid #3a2856;border-radius:8px;padding:9px 12px;font-size:15px;outline:none}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer;font-weight:600}
+.btn.g{background:#2a1d3d}.btn:hover{filter:brightness(1.15)}
+.card{display:flex;align-items:center;gap:14px;padding:12px;border-radius:10px;background:#1d1429;margin-bottom:10px}
+.card .e{font-size:34px;width:48px;text-align:center}.card .n{font-weight:700}.card .d{font-size:13px;color:#a99bbf}
+.card .sp{flex:1}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:16px;background:#22182f;cursor:pointer;font-size:14px}.tab.on{background:var(--acc)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px}
+.calc .scr{grid-column:1/-1;background:#0f0a17;border-radius:10px;padding:16px;font-size:34px;text-align:right;min-height:72px;word-break:break-all}
+.calc button{font-size:22px;padding:14px;border-radius:10px;border:0;background:#241a33;color:#fff;cursor:pointer}.calc button:hover{background:#33264a}
+.calc .op{background:var(--acc)}
+.list .it{padding:10px 14px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}.list .it:hover{background:#241a33}
+.toast{position:fixed;right:16px;top:46px;background:#1f1630;border-left:4px solid var(--acc);padding:12px 18px;border-radius:8px;z-index:999;animation:pop .2s;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#boot{position:fixed;inset:0;background:#06040a;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .6s}
+#boot .l{font-size:84px;font-weight:900;letter-spacing:8px}#boot .l span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.spin{width:44px;height:44px;border:4px solid #2a1d3d;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body>
+<div id="boot"><div class="l">NØX <span>OS</span></div><div class="spin"></div><div style="color:#8a7da0">Basé sur Linux • fait par math_0235</div></div>
+<div id="wall" class="w0"><div class="logo">NØX</div></div>
+<div id="top"><div id="act" onclick="toggleMenu()">⬡ Activités</div><div id="clock"></div>
+ <div id="tray"><span title="Réseau">📶</span><span title="Son">🔊</span><span title="Batterie">🔋</span><span id="user"></span><span style="cursor:pointer" onclick="powerOff()" title="Éteindre">⏻</span></div></div>
+<div id="icons"></div>
+<div id="dock"></div>
+<div id="menu" onclick="if(event.target===this)toggleMenu()"><input id="search" placeholder="Rechercher une appli…" oninput="renderMenu()"><div id="grid"></div></div>
+<script>
+const DATA=%DATA%;
+// ---------- état sauvegardé ----------
+let S={installed:['youtube','kick','spotify','discord'],wall:0,user:'math_0235',notes:'',custom:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('noxos')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('noxos',JSON.stringify(S))}catch(e){}}
+// ---------- catalogue de l'App Store (applis web) ----------
+const STORE=[
+ {id:'youtube',n:'YouTube',e:'▶️',c:'Vidéo',u:'https://www.youtube.com'},
+ {id:'kick',n:'Kick (math-0235)',e:'🟩',c:'Vidéo',u:'https://kick.com/math-0235'},
+ {id:'twitch',n:'Twitch',e:'💜',c:'Vidéo',u:'https://www.twitch.tv'},
+ {id:'tiktok',n:'TikTok',e:'🎵',c:'Réseaux',u:'https://www.tiktok.com/@mat_0230'},
+ {id:'netflix',n:'Netflix',e:'🎬',c:'Vidéo',u:'https://www.netflix.com'},
+ {id:'spotify',n:'Spotify',e:'🟢',c:'Musique',u:'https://open.spotify.com'},
+ {id:'soundcloud',n:'SoundCloud',e:'☁️',c:'Musique',u:'https://soundcloud.com'},
+ {id:'deezer',n:'Deezer',e:'🎧',c:'Musique',u:'https://www.deezer.com'},
+ {id:'discord',n:'Discord',e:'💬',c:'Réseaux',u:'https://discord.com/app'},
+ {id:'instagram',n:'Instagram',e:'📸',c:'Réseaux',u:'https://www.instagram.com'},
+ {id:'x',n:'X (Twitter)',e:'✖️',c:'Réseaux',u:'https://x.com'},
+ {id:'reddit',n:'Reddit',e:'👽',c:'Réseaux',u:'https://www.reddit.com'},
+ {id:'google',n:'Google',e:'🔎',c:'Outils',u:'https://www.google.com'},
+ {id:'maps',n:'Google Maps',e:'🗺️',c:'Outils',u:'https://www.google.com/maps'},
+ {id:'wiki',n:'Wikipédia',e:'📚',c:'Outils',u:'https://fr.wikipedia.org'},
+ {id:'claude',n:'Claude',e:'✳️',c:'Outils',u:'https://claude.ai'},
+ {id:'github',n:'GitHub',e:'🐙',c:'Outils',u:'https://github.com/matheo7-frz'},
+ {id:'photopea',n:'Photopea (Photoshop)',e:'🖌️',c:'Outils',u:'https://www.photopea.com'},
+ {id:'canva',n:'Canva',e:'🎨',c:'Outils',u:'https://www.canva.com'},
+ {id:'translate',n:'Traduction',e:'🌍',c:'Outils',u:'https://translate.google.com'},
+ {id:'poki',n:'Poki (jeux)',e:'🕹️',c:'Jeux',u:'https://poki.com/fr'},
+ {id:'crazygames',n:'CrazyGames',e:'🎮',c:'Jeux',u:'https://www.crazygames.fr'},
+ {id:'lichess',n:'Échecs (Lichess)',e:'♟️',c:'Jeux',u:'https://lichess.org'},
+ {id:'geoguessr',n:'GeoGuessr',e:'🌐',c:'Jeux',u:'https://www.geoguessr.com'},
+ {id:'krunker',n:'Krunker.io',e:'🔫',c:'Jeux',u:'https://krunker.io'},
+ {id:'slither',n:'Slither.io',e:'🐍',c:'Jeux',u:'http://slither.io'},
+ {id:'skribbl',n:'Skribbl.io',e:'✏️',c:'Jeux',u:'https://skribbl.io'},
+ {id:'gartic',n:'Gartic Phone',e:'📞',c:'Jeux',u:'https://garticphone.com/fr'},
+ {id:'webvm',n:'WebVM (Debian Linux en ligne)',e:'🐧',c:'Systèmes',u:'https://webvm.io'},
+ {id:'puter',n:'Puter (OS en ligne)',e:'☁️',c:'Systèmes',u:'https://puter.com'},
+ {id:'win93',n:'Windows 93 (fun)',e:'🪟',c:'Systèmes',u:'https://www.windows93.net'},
+];
+// ---------- applis intégrées ----------
+const APPS={
+ linux:{n:'Terminal Linux',e:'🐧',open:()=>win('Terminal Linux','🐧','<iframe src="linux.html"></iframe>',900,560)},
+ files:{n:'Fichiers',e:'📁',open:appFiles},
+ browser:{n:'Navigateur',e:'🌐',open:appBrowser},
+ tv:{n:'Télé NØX',e:'📺',open:()=>go('../pages/tv.html')},
+ music:{n:'Musique',e:'🎵',open:appMusic},
+ store:{n:'App Store',e:'🛍️',open:appStore},
+ notes:{n:'Notes',e:'📝',open:appNotes},
+ calc:{n:'Calculatrice',e:'🧮',open:appCalc},
+ paint:{n:'Paint',e:'🎨',open:appPaint},
+ snake:{n:'Snake',e:'🐍',open:appSnake},
+ g2048:{n:'2048',e:'🔢',open:app2048},
+ settings:{n:'Paramètres',e:'⚙️',open:appSettings},
+};
+function allApps(){const out=Object.entries(APPS).map(([id,a])=>({id,...a}));
+ S.installed.forEach(id=>{const s=STORE.find(x=>x.id===id);if(s)out.push({id:'w_'+id,n:s.n,e:s.e,open:()=>go(s.u)})});
+ S.custom.forEach((c,i)=>out.push({id:'c_'+i,n:c.n,e:c.e||'⭐',open:()=>go(c.u)}));return out}
+// ---------- bureau ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let openApps=new Set();
+function renderDesktop(){
+ const apps=allApps();
+ document.getElementById('icons').innerHTML=apps.map(a=>`<div class="ico" onclick="launch('${a.id}')"><span class="e">${a.e}</span>${esc(a.n)}</div>`).join('');
+ const dockIds=['files','browser','linux','tv','music','store','settings'];
+ document.getElementById('dock').innerHTML=apps.filter(a=>dockIds.includes(a.id)||a.id.startsWith('w_')).slice(0,14).map(a=>`<div class="dk ${openApps.has(a.id)?'on':''}" onclick="launch('${a.id}')">${a.e}<span class="tip">${esc(a.n)}</span></div>`).join('');
+ document.getElementById('wall').className='w'+S.wall;document.getElementById('user').textContent='👤 '+S.user}
+function launch(id){const a=allApps().find(x=>x.id===id);if(!a)return;if(document.getElementById('menu').style.display==='flex')toggleMenu();openApps.add(id);a.open();renderDesktop()}
+function go(u){toast('Ouverture…');setTimeout(()=>location.href=u,250)}
+function toggleMenu(){const m=document.getElementById('menu');const on=m.style.display!=='flex';m.style.display=on?'flex':'none';if(on){document.getElementById('search').value='';renderMenu();setTimeout(()=>document.getElementById('search').focus(),50)}}
+function renderMenu(){const q=document.getElementById('search').value.toLowerCase();
+ document.getElementById('grid').innerHTML=allApps().filter(a=>a.n.toLowerCase().includes(q)).map(a=>`<div class="ico" onclick="launch('${a.id}')"><span class="e">${a.e}</span>${esc(a.n)}</div>`).join('')}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function powerOff(){document.getElementById('boot').style.display='flex';document.getElementById('boot').style.opacity=1;document.querySelector('#boot .spin').style.display='none';
+ document.querySelector('#boot div:last-child').textContent='NØX OS est éteint. Appuie sur Échap pour revenir au jeu.'}
+// ---------- fenêtres ----------
+let zTop=20,wn=0;
+function win(title,icon,html,w,h){const d=document.createElement('div');d.className='win';const id='win'+(wn++);d.id=id;
+ w=Math.min(w||760,innerWidth-40);h=Math.min(h||500,innerHeight-120);
+ d.style.width=w+'px';d.style.height=h+'px';d.style.left=Math.max(10,(innerWidth-w)/2+(wn%5)*26-50)+'px';d.style.top=Math.max(44,(innerHeight-h)/2+(wn%5)*22-40)+'px';d.style.zIndex=++zTop;
+ d.innerHTML=`<div class="tb"><span>${icon}</span><span class="t">${esc(title)}</span><button class="bt m" title="Réduire"></button><button class="bt x" title="Agrandir"></button><button class="bt c" title="Fermer"></button></div><div class="body">${html}</div>`;
+ document.body.appendChild(d);
+ d.addEventListener('mousedown',()=>d.style.zIndex=++zTop);
+ d.querySelector('.c').onclick=()=>d.remove();d.querySelector('.x').onclick=()=>d.classList.toggle('max');d.querySelector('.m').onclick=()=>d.style.display='none';
+ const tb=d.querySelector('.tb');tb.ondblclick=()=>d.classList.toggle('max');
+ tb.addEventListener('mousedown',e=>{if(e.target.classList.contains('bt'))return;const ox=e.clientX-d.offsetLeft,oy=e.clientY-d.offsetTop;
+  const mv=ev=>{d.style.left=(ev.clientX-ox)+'px';d.style.top=Math.max(34,ev.clientY-oy)+'px'};const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};
+  addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+ return d.querySelector('.body')}
+// ---------- Navigateur ----------
+function appBrowser(){const b=win('Navigateur','🌐',`<div class="pad"><h2>🌐 Navigateur NØX</h2>
+ <div style="display:flex;gap:8px"><input class="in" id="url" style="flex:1" placeholder="Adresse ou recherche…"><button class="btn" onclick="openUrl()">Aller</button></div>
+ <p style="margin:14px 0 8px;color:#a99bbf">Raccourcis</p><div style="display:flex;flex-wrap:wrap;gap:10px">
+ ${['google','youtube','kick','twitch','wiki','github'].map(id=>{const s=STORE.find(x=>x.id===id);return `<button class="btn g" onclick="go('${s.u}')">${s.e} ${esc(s.n)}</button>`}).join('')}</div>
+ <p style="margin-top:16px;font-size:13px;color:#8a7da0">Astuce : le bouton ⌂ en haut à gauche de l'écran du PC ramène à NØX OS.</p></div>`,640,330);
+ const i=b.querySelector('#url');i.onkeydown=e=>{if(e.key==='Enter')openUrl()};setTimeout(()=>i.focus(),50)}
+function openUrl(){let v=document.getElementById('url').value.trim();if(!v)return;
+ if(!/^https?:\/\//i.test(v))v=(v.includes('.')&&!v.includes(' '))?'https://'+v:'https://www.google.com/search?q='+encodeURIComponent(v);go(v)}
+// ---------- App Store ----------
+let storeCat='Tout';
+function appStore(){const b=win('App Store','🛍️','<div class="pad" id="storeBody"></div>',780,560);renderStore()}
+function renderStore(){const el=document.getElementById('storeBody');if(!el)return;const cats=['Tout',...new Set(STORE.map(s=>s.c)),'Mes applis'];
+ let h=`<h2>🛍️ App Store NØX</h2><div class="tabs">${cats.map(c=>`<div class="tab ${c===storeCat?'on':''}" onclick="storeCat='${c}';renderStore()">${c}</div>`).join('')}</div>`;
+ if(storeCat==='Mes applis'){h+=`<div class="card"><div class="e">➕</div><div class="sp"><div class="n">Installer n'importe quel site comme une appli</div>
+   <div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="cn" placeholder="Nom" style="width:140px"><input class="in" id="cu" placeholder="https://…" style="flex:1"><input class="in" id="ce" placeholder="😀" style="width:60px"><button class="btn" onclick="addCustom()">Installer</button></div></div></div>`;
+  S.custom.forEach((c,i)=>h+=`<div class="card"><div class="e">${c.e||'⭐'}</div><div class="sp"><div class="n">${esc(c.n)}</div><div class="d">${esc(c.u)}</div></div><button class="btn g" onclick="S.custom.splice(${i},1);save();renderStore();renderDesktop()">Désinstaller</button></div>`)}
+ else STORE.filter(s=>storeCat==='Tout'||s.c===storeCat).forEach(s=>{const inst=S.installed.includes(s.id);
+  h+=`<div class="card"><div class="e">${s.e}</div><div class="sp"><div class="n">${esc(s.n)}</div><div class="d">${s.c} • ${esc(s.u.replace(/^https?:\/\//,''))}</div></div>
+  ${inst?`<button class="btn g" onclick="go('${s.u}')">Ouvrir</button><button class="btn g" onclick="uninst('${s.id}')">✕</button>`:`<button class="btn" onclick="inst('${s.id}')">Installer</button>`}</div>`});
+ el.innerHTML=h}
+function inst(id){if(!S.installed.includes(id))S.installed.push(id);save();renderStore();renderDesktop();toast('✅ '+STORE.find(s=>s.id===id).n+' installé !')}
+function uninst(id){S.installed=S.installed.filter(x=>x!==id);save();renderStore();renderDesktop()}
+function addCustom(){const n=document.getElementById('cn').value.trim(),u0=document.getElementById('cu').value.trim(),e=document.getElementById('ce').value.trim();
+ if(!n||!u0)return toast('Mets un nom et une adresse');const u=/^https?:\/\//i.test(u0)?u0:'https://'+u0;S.custom.push({n,u,e});save();renderStore();renderDesktop();toast('✅ '+n+' installé !')}
+// ---------- Fichiers ----------
+function appFiles(){const b=win('Fichiers','📁','<div class="pad list" id="fb"></div>',720,520);filesView('')}
+function filesView(p){const el=document.getElementById('fb');if(!el)return;let h=`<h2>📁 ${p?esc(p):'Dossier personnel'}</h2>`;
+ if(p)h+=`<div class="it" onclick="filesView('')">⬅️ Retour</div>`;
+ if(!p)h+=['films','series','musiques'].map(k=>`<div class="it" onclick="filesView('${k}')">📂 ${k} <span style="color:#8a7da0;margin-left:auto">${k==='series'?DATA.series.length+' séries':DATA[k].length+' fichiers'}</span></div>`).join('')+
+  `<div class="it" onclick="launch('linux')">🐧 Système Linux (terminal)</div>`;
+ else if(p==='films')h+=DATA.films.map(f=>`<div class="it" onclick="go('../pages/tv.html#films')">🎬 ${esc(f.t)}</div>`).join('')||'<p>Vide</p>';
+ else if(p==='musiques')h+=DATA.musiques.map((m,i)=>`<div class="it" onclick="playTrack(${i})">🎵 ${esc(m.t)}</div>`).join('')||'<p>Vide</p>';
+ else if(p==='series')h+=DATA.series.map((s,i)=>`<div class="it" onclick="go('../pages/tv.html#series/${i}')">📺 ${esc(s.n)} <span style="color:#8a7da0;margin-left:auto">${s.s.length} saison(s)</span></div>`).join('')||'<p>Vide</p>';
+ el.innerHTML=h}
+// ---------- Musique ----------
+const A=new Audio();let ti=-1;
+function appMusic(){win('Musique','🎵',`<div class="pad"><h2>🎵 Musique</h2><div id="np" style="margin-bottom:12px;color:#c9b6e6">Rien en lecture</div>
+ <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn g" onclick="playTrack(ti-1)">⏮</button><button class="btn" onclick="A.paused?A.play():A.pause()">⏯</button><button class="btn g" onclick="playTrack(ti+1)">⏭</button></div>
+ <div class="list">${DATA.musiques.map((m,i)=>`<div class="it" onclick="playTrack(${i})">${i+1}. ${esc(m.t)}</div>`).join('')||'<p>Mets tes musiques dans noxecrans/musiques</p>'}</div></div>`,560,560)}
+function playTrack(i){if(!DATA.musiques.length)return;ti=(i+DATA.musiques.length)%DATA.musiques.length;A.src=DATA.musiques[ti].u;A.play();
+ const np=document.getElementById('np');if(np)np.textContent='▶ '+DATA.musiques[ti].t;toast('♫ '+DATA.musiques[ti].t)}
+A.onended=()=>playTrack(ti+1);
+// ---------- Notes ----------
+function appNotes(){const b=win('Notes','📝',`<textarea id="nt" class="in" style="width:100%;height:100%;border:0;border-radius:0;resize:none;font-size:17px;padding:16px" placeholder="Écris tes notes ici… (sauvegardé tout seul)"></textarea>`,560,420);
+ const t=b.querySelector('#nt');t.value=S.notes;t.oninput=()=>{S.notes=t.value;save()}}
+// ---------- Calculatrice ----------
+function appCalc(){const b=win('Calculatrice','🧮',`<div class="calc"><div class="scr" id="cs">0</div>${['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='].map(k=>`<button class="${'÷×−+='.includes(k)?'op':''}" onclick="ck('${k}')">${k}</button>`).join('')}</div>`,340,470)}
+let cexp='';function ck(k){const s=document.getElementById('cs');if(k==='C')cexp='';else if(k==='⌫')cexp=cexp.slice(0,-1);
+ else if(k==='='){try{const v=Function('return ('+cexp.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')();cexp=String(Math.round(v*1e10)/1e10)}catch(e){cexp='Erreur'}}
+ else{if(cexp==='Erreur')cexp='';cexp+=k}s.textContent=cexp||'0'}
+// ---------- Paint ----------
+function appPaint(){const b=win('Paint','🎨',`<div style="display:flex;gap:8px;padding:8px;background:#1f1630;align-items:center">${['#ffffff','#000000','#ff3d6e','#ffb02e','#ffe14d','#3ddc84','#4dabff','#b050ff'].map(c=>`<div onclick="pc='${c}'" style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;border:2px solid #fff3"></div>`).join('')}
+ <input type="range" min="2" max="40" value="6" oninput="ps=this.value"><button class="btn g" onclick="pclear()">Effacer</button></div><canvas id="cv" style="display:block;background:#fff;cursor:crosshair"></canvas>`,760,520);
+ const c=b.querySelector('#cv');c.width=b.clientWidth;c.height=b.clientHeight-46;const x=c.getContext('2d');x.lineCap='round';let dn=false;
+ c.onmousedown=e=>{dn=true;x.beginPath();x.moveTo(e.offsetX,e.offsetY)};c.onmousemove=e=>{if(!dn)return;x.strokeStyle=pc;x.lineWidth=ps;x.lineTo(e.offsetX,e.offsetY);x.stroke()};
+ c.onmouseup=c.onmouseleave=()=>dn=false;window.pclear=()=>x.clearRect(0,0,c.width,c.height)}
+let pc='#b050ff',ps=6;
+// ---------- Snake ----------
+function appSnake(){const b=win('Snake','🐍',`<div style="text-align:center;padding:10px"><div id="sc">Score : 0 — flèches pour jouer</div><canvas id="sn" width="400" height="400" style="background:#0d0a14;margin-top:8px;border-radius:8px"></canvas></div>`,440,500);
+ const c=b.querySelector('#sn'),x=c.getContext('2d');let s=[{x:10,y:10}],d={x:1,y:0},f={x:15,y:10},sc=0,alive=true;
+ const key=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m&&(m[0]!==-d.x||m[1]!==-d.y)){d={x:m[0],y:m[1]};e.preventDefault()}};
+ addEventListener('keydown',key);
+ const t=setInterval(()=>{if(!document.body.contains(c)){clearInterval(t);removeEventListener('keydown',key);return}if(!alive)return;
+  const h={x:(s[0].x+d.x+20)%20,y:(s[0].y+d.y+20)%20};if(s.some(p=>p.x===h.x&&p.y===h.y)){alive=false;b.querySelector('#sc').textContent='Perdu ! Score : '+sc+' — ferme et rouvre pour rejouer';return}
+  s.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;b.querySelector('#sc').textContent='Score : '+sc;f={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}else s.pop();
+  x.fillStyle='#0d0a14';x.fillRect(0,0,400,400);x.fillStyle='#ff3d6e';x.fillRect(f.x*20+2,f.y*20+2,16,16);
+  s.forEach((p,i)=>{x.fillStyle=i?'#b050ff':'#e0a8ff';x.fillRect(p.x*20+1,p.y*20+1,18,18)})},110)}
+// ---------- 2048 ----------
+function app2048(){const b=win('2048','🔢',`<div style="text-align:center;padding:12px"><div id="g2s">Score : 0 — flèches pour jouer</div><div id="g2" style="display:grid;grid-template-columns:repeat(4,80px);gap:8px;justify-content:center;margin-top:10px"></div></div>`,420,480);
+ let g=Array(16).fill(0),sc=0;const add=()=>{const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)g[e[Math.floor(Math.random()*e.length)]]=Math.random()<.9?2:4};
+ const col=v=>['#2a1d3d','#eee4da','#ede0c8','#f2b179','#f59563','#f67c5f','#f65e3b','#edcf72','#edcc61','#edc850','#edc53f','#b050ff'][Math.min(11,v?Math.log2(v):0)];
+ const draw=()=>{b.querySelector('#g2').innerHTML=g.map(v=>`<div style="height:80px;border-radius:8px;background:${col(v)};color:${v>4?'#fff':'#333'};display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800">${v||''}</div>`).join('');b.querySelector('#g2s').textContent='Score : '+sc};
+ const line=a=>{a=a.filter(v=>v);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;sc+=a[i];a.splice(i+1,1)}while(a.length<4)a.push(0);return a};
+ const mv=dir=>{const old=g.join();for(let k=0;k<4;k++){let idx=[0,1,2,3].map(j=>dir==='L'?k*4+j:dir==='R'?k*4+3-j:dir==='U'?j*4+k:(3-j)*4+k);const r=line(idx.map(i=>g[i]));idx.forEach((i,j)=>g[i]=r[j])}if(g.join()!==old){add();draw()}};
+ const key=e=>{if(!document.body.contains(b)){removeEventListener('keydown',key);return}const m={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(m){e.preventDefault();mv(m)}};
+ addEventListener('keydown',key);add();add();draw()}
+// ---------- Paramètres ----------
+function appSettings(){win('Paramètres','⚙️',`<div class="pad"><h2>⚙️ Paramètres</h2>
+ <p style="margin-bottom:8px">Fond d'écran</p><div style="display:flex;gap:10px;margin-bottom:18px">${[0,1,2,3,4].map(i=>`<div class="w${i}" onclick="S.wall=${i};save();renderDesktop()" style="width:90px;height:56px;border-radius:8px;cursor:pointer;border:2px solid #fff3"></div>`).join('')}</div>
+ <p style="margin-bottom:8px">Nom d'utilisateur</p><input class="in" value="${esc(S.user)}" oninput="S.user=this.value;save();renderDesktop()">
+ <p style="margin:18px 0 8px">Couleur</p><div style="display:flex;gap:10px">${['#b050ff','#ff3d6e','#3ddc84','#4dabff','#ffb02e'].map(c=>`<div onclick="setAcc('${c}')" style="width:34px;height:34px;border-radius:50%;background:${c};cursor:pointer"></div>`).join('')}</div>
+ <p style="margin-top:22px;color:#8a7da0;font-size:13px">NØX OS 1.0 • basé sur Alpine Linux (machine virtuelle isolée) • fait par math_0235</p></div>`,560,460)}
+function setAcc(c){S.acc=c;save();document.documentElement.style.setProperty('--acc',c)}
+if(S.acc)document.documentElement.style.setProperty('--acc',S.acc);
+// ---------- démarrage ----------
+function clock(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+'  '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+clock();setInterval(clock,10000);renderDesktop();
+setTimeout(()=>{const b=document.getElementById('boot');b.style.opacity=0;setTimeout(()=>b.style.display='none',600)},1600);
+addEventListener('keydown',e=>{if(e.key==='Meta'||(e.key===' '&&e.ctrlKey))toggleMenu()});
+</script></body></html>
