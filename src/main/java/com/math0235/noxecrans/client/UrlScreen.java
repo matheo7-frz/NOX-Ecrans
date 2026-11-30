@@ -33,7 +33,7 @@ public class UrlScreen extends Screen {
     @Override
     protected void init() {
         int cx = width / 2;
-        int y = height / 2 - 50;
+        int y = height / 2 - 70;
 
         urlBox = new EditBox(font, cx - 150, y, 300, 20, Component.literal("URL"));
         urlBox.setMaxLength(2048);
@@ -54,22 +54,35 @@ public class UrlScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Kick"), b -> send("https://kick.com/math-0235"))
                 .bounds(cx + 53, y + 50, 97, 20).build());
 
+        // Bibliothèque : mes musiques, films et séries
+        addRenderableWidget(Button.builder(Component.literal("§dMes musiques"), b -> library("musiques"))
+                .bounds(cx - 150, y + 74, 97, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("§dMes films"), b -> library("films"))
+                .bounds(cx - 49, y + 74, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("§dMes séries"), b -> library("series"))
+                .bounds(cx + 53, y + 74, 97, 20).build());
+
         addRenderableWidget(Button.builder(Component.literal("Contrôler l'écran (souris + clavier)"), b -> {
             BrowserManager.Entry e = BrowserManager.get(master);
             if (e != null && minecraft != null) minecraft.setScreen(BrowserScreen.shared(e));
-        }).bounds(cx - 150, y + 74, 300, 20).build());
+        }).bounds(cx - 150, y + 98, 300, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Pause / Lecture"), b -> js(BrowserManager.JS_PAUSE))
-                .bounds(cx - 150, y + 98, 147, 20).build());
+                .bounds(cx - 150, y + 122, 147, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Vidéo en plein écran"), b -> js(BrowserManager.JS_PLEIN_ECRAN))
-                .bounds(cx + 3, y + 98, 147, 20).build());
+                .bounds(cx + 3, y + 122, 147, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Volume -"),
                 b -> BrowserManager.setVolume(master, BrowserManager.getVolume(master) - 0.1f))
-                .bounds(cx - 150, y + 122, 90, 20).build());
+                .bounds(cx - 150, y + 146, 90, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Volume +"),
                 b -> BrowserManager.setVolume(master, BrowserManager.getVolume(master) + 0.1f))
-                .bounds(cx + 60, y + 122, 90, 20).build());
+                .bounds(cx + 60, y + 146, 90, 20).build());
+    }
+
+    private void library(String kind) {
+        String url = Library.page(kind);
+        if (!url.isEmpty()) send(url);
     }
 
     private void js(String code) {
@@ -96,13 +109,13 @@ public class UrlScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         int cx = width / 2;
-        int y = height / 2 - 50;
+        int y = height / 2 - 70;
         g.drawCenteredString(font, "§lNØX Écran§r  §7— fait par math_0235", cx, y - 28, 0xFFFFFF);
         g.drawCenteredString(font, "§7Vidéo, musique, site web, ou un mot pour chercher sur Google", cx, y - 14, 0xFFFFFF);
-        g.drawCenteredString(font, "Volume : " + Math.round(BrowserManager.getVolume(master) * 100) + " %", cx, y + 128, 0xFFFFFF);
-        g.drawCenteredString(font, "§7Astuce : clic droit sur l'écran = cliquer dessus • accroupi + clic droit = ce menu", cx, y + 150, 0xFFFFFF);
+        g.drawCenteredString(font, "Volume : " + Math.round(BrowserManager.getVolume(master) * 100) + " %", cx, y + 152, 0xFFFFFF);
+        g.drawCenteredString(font, "§7Astuce : clic droit sur l'écran = cliquer dessus • accroupi + clic droit = ce menu", cx, y + 172, 0xFFFFFF);
         if (!MCEF.isInitialized()) {
-            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 164, 0xFFFFFF);
+            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 186, 0xFFFFFF);
         }
     }
 

@@ -21,6 +21,7 @@ public class NoxEcransClient implements ClientModInitializer {
         NoxEcrans.openPc = () -> Minecraft.getInstance().setScreen(BrowserScreen.pc("https://www.google.com"));
 
         NoxEcrans.clickHook = BrowserManager::click;
+        Library.init();
         ClientTickEvents.END_CLIENT_TICK.register(BrowserManager::tick);
         ClientTickEvents.END_CLIENT_TICK.register(NoxMusic::tick);
 
@@ -34,6 +35,7 @@ public class NoxEcransClient implements ClientModInitializer {
             @Override
             public void onResourceManagerReload(ResourceManager manager) {
                 NoxMusic.reload(manager);
+                Library.copyPackMusic(manager);
             }
         });
 
