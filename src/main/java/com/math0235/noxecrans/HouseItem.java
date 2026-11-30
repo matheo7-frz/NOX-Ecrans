@@ -664,6 +664,6 @@ public class HouseItem extends Item {
         // Terrasse : transats et plantes
         b.meuble(12, 1, 2, NoxEcrans.FAUTEUIL, 'L');
         b.meuble(12, 1, 4, NoxEcrans.FAUTEUIL, 'L');
-        b.set(W, 1, 6, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+        b.set(W, 1, 6, Blocks.POTTED_FLOWERING_AZALEA);
     }
 }
