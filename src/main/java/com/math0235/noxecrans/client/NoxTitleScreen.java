@@ -1,53 +1,54 @@
 package com.math0235.noxecrans.client;
 
 import com.math0235.noxecrans.NoxEcrans;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.realmsclient.RealmsMainScreen;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.fabricmc.loader.api.FabricLoader;
-import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 
 /**
  * Écran d'accueil NØX — fait par math_0235.
- * Remplace le menu de Minecraft : nom NØX, fond panorama qui défile, boutons NØX.
+ * Panorama Minecraft (ou image perso), logo NØX + Java Edition, boutons NØX et lecteur de musique.
  */
 public class NoxTitleScreen extends Screen {
-    private static final ResourceLocation FOND = NoxEcrans.id("textures/gui/menu_fond.png");
-    private static final int TEX_W = 2048;
-    private static final int TEX_H = 512;
+    private static final ResourceLocation EDITION = ResourceLocation.withDefaultNamespace("textures/gui/title/edition.png");
+    private static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("noxecrans");
+    private static final Path SETTINGS = DIR.resolve("menu.properties");
 
-    private long openedAt = -1;
-
-    // Images perso dans .minecraft/config/noxecrans/ : menu_fond.png et logo.png
+    // ---------- Images perso dans .minecraft/config/noxecrans/ ----------
     static final class ConfigImage {
         final String file;
         boolean tried;
         ResourceLocation tex;
         int w, h;
-        ConfigImage(String file) { this.file = file; }
+
+        ConfigImage(String file) {
+            this.file = file;
+        }
 
         boolean load() {
             if (!tried) {
                 tried = true;
-                Path dir = FabricLoader.getInstance().getConfigDir().resolve("noxecrans");
-                Path path = dir.resolve(file);
+                Path path = DIR.resolve(file);
                 try {
-                    Files.createDirectories(dir);
+                    Files.createDirectories(DIR);
                     if (Files.exists(path)) {
                         try (InputStream in = Files.newInputStream(path)) {
                             NativeImage img = NativeImage.read(in);
@@ -69,15 +70,55 @@ public class NoxTitleScreen extends Screen {
     private static final ConfigImage FOND_PERSO = new ConfigImage("menu_fond.png");
     private static final ConfigImage LOGO = new ConfigImage("logo.png");
 
+    // ---------- Réglage : fond Minecraft ou image perso ----------
+    private static Boolean fondPerso;
+
+    private static boolean fondPerso() {
+        if (fondPerso == null) {
+            fondPerso = false;
+            try {
+                if (Files.exists(SETTINGS)) {
+                    Properties p = new Properties();
+                    try (InputStream in = Files.newInputStream(SETTINGS)) {
+                        p.load(in);
+                    }
+                    fondPerso = Boolean.parseBoolean(p.getProperty("fond_perso", "false"));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return fondPerso;
+    }
+
+    private static void setFondPerso(boolean v) {
+        fondPerso = v;
+        try {
+            Files.createDirectories(DIR);
+            Properties p = new Properties();
+            p.setProperty("fond_perso", Boolean.toString(v));
+            try (var out = Files.newOutputStream(SETTINGS)) {
+                p.store(out, "NOX - menu d'accueil");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private long openedAt = -1;
+    private NoxTextButton playButton;
+
     public NoxTitleScreen() {
         super(Component.literal("NØX"));
+    }
+
+    private float time() {
+        return openedAt < 0 ? 0f : (Util.getMillis() - openedAt) / 1000f;
     }
 
     @Override
     protected void init() {
         int x = Math.round(width * 0.07f);
         int y = Math.round(height * 0.47f);
-        float big = Math.max(2f, height / 120f);   // taille de « SOLO »
+        float big = Math.max(2f, height / 120f);
         float mid = big * 0.8f;
         float small = big * 0.55f;
 
@@ -99,15 +140,38 @@ public class NoxTitleScreen extends Screen {
         int y5 = y4 + opts.getHeight() + 2;
         addRenderableWidget(new NoxTextButton(x, y5, "§lquitter", small, 0xFF3A3645, 0xFFFF6060,
                 b -> minecraft.stop()));
+
+        // Lecteur de musique (en bas à droite)
+        if (NoxMusic.hasTracks()) {
+            int py = height - 34;
+            int right = width - 8;
+            NoxTextButton nextB = new NoxTextButton(0, py, "§l>>", 1.4f, 0xFFBBBBBB, 0xFFFFFFFF, b -> NoxMusic.next());
+            nextB.setX(right - nextB.getWidth());
+            playButton = new NoxTextButton(0, py, "§l■", 1.4f, 0xFFBBBBBB, 0xFFFF6060, b -> NoxMusic.toggle());
+            playButton.setX(nextB.getX() - playButton.getWidth() - 6);
+            NoxTextButton prevB = new NoxTextButton(0, py, "§l<<", 1.4f, 0xFFBBBBBB, 0xFFFFFFFF, b -> NoxMusic.previous());
+            prevB.setX(playButton.getX() - prevB.getWidth() - 6);
+            addRenderableWidget(prevB);
+            addRenderableWidget(playButton);
+            addRenderableWidget(nextB);
+        }
+
+        // Choix du fond (en bas à gauche), seulement si une image perso existe
+        if (FOND_PERSO.load()) {
+            addRenderableWidget(new NoxTextButton(4, height - 26, fondPerso() ? "Fond : image perso" : "Fond : Minecraft",
+                    1f, 0xFF8A8A9A, 0xFFD0C0FF, b -> {
+                        setFondPerso(!fondPerso());
+                        rebuildWidgets();
+                    }));
+        }
     }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         if (openedAt < 0) openedAt = Util.getMillis();
-        float t = (Util.getMillis() - openedAt) / 1000f;
+        float t = time();
 
-        if (FOND_PERSO.load()) {
-            // Image perso : remplit l'écran avec un zoom très lent
+        if (fondPerso() && FOND_PERSO.load()) {
             float zoom = 1.03f + 0.03f * Mth.sin(t * 0.15f);
             float sc = Math.max(width / (float) FOND_PERSO.w, height / (float) FOND_PERSO.h) * zoom;
             int dw = Math.round(FOND_PERSO.w * sc);
@@ -115,38 +179,32 @@ public class NoxTitleScreen extends Screen {
             g.blit(FOND_PERSO.tex, (width - dw) / 2, (height - dh) / 2, dw, dh, 0f, 0f,
                     FOND_PERSO.w, FOND_PERSO.h, FOND_PERSO.w, FOND_PERSO.h);
         } else {
-        // Panorama qui défile doucement (deux copies côte à côte pour boucler)
-        int bh = height;
-        int bw = Math.round(bh * (TEX_W / (float) TEX_H));
-        if (bw < width) {
-            bw = width;
-            bh = Math.round(bw * (TEX_H / (float) TEX_W));
-        }
-        int by = (height - bh) / 2;
-        int offset = (int) ((t * 12f) % bw);
-        g.blit(FOND, -offset, by, bw, bh, 0f, 0f, TEX_W, TEX_H, TEX_W, TEX_H);
-        g.blit(FOND, -offset + bw, by, bw, bh, 0f, 0f, TEX_W, TEX_H, TEX_W, TEX_H);
+            // Panorama de Minecraft qui tourne, comme le vrai menu
+            renderPanorama(g, partialTick);
+            g.fillGradient(0, 0, width * 2 / 3, height, 0x90000000, 0x00000000);
         }
 
-        // Léger assombrissement en bas de l'écran
-        g.fillGradient(0, height - 40, width, height, 0x00000000, 0x80000000);
+        g.fillGradient(0, height - 46, width, height, 0x00000000, 0xA0000000);
 
-        // Fondu d'ouverture
         float fade = Mth.clamp(1f - t / 1.2f, 0f, 1f);
         if (fade > 0f) g.fill(0, 0, width, height, ((int) (fade * 255) << 24));
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (playButton != null) {
+            playButton.setText(NoxMusic.isStopped() ? "§l▶" : "§l■");
+        }
         super.render(g, mouseX, mouseY, partialTick);
+        float t = time();
 
-        float t = openedAt < 0 ? 0f : (Util.getMillis() - openedAt) / 1000f;
-        // Logo NØX en haut à gauche (logo.png perso, sinon texte)
+        // Logo NØX + JAVA EDITION
         int lx = Math.round(width * 0.012f);
         int ly = Math.round(height * 0.015f);
+        int lw = Math.round(width * 0.15f);
+        int lh;
         if (LOGO.load()) {
-            int lw = Math.round(width * 0.15f);
-            int lh = Math.round(lw * LOGO.h / (float) LOGO.w);
+            lh = Math.round(lw * LOGO.h / (float) LOGO.w);
             float pulse = 1f + 0.02f * Mth.sin(t * 2f);
             g.pose().pushPose();
             g.pose().translate(lx + lw / 2f, ly + lh / 2f, 0);
@@ -154,18 +212,28 @@ public class NoxTitleScreen extends Screen {
             g.blit(LOGO.tex, -lw / 2, -lh / 2, lw, lh, 0f, 0f, LOGO.w, LOGO.h, LOGO.w, LOGO.h);
             g.pose().popPose();
         } else {
+            lh = 45;
             g.pose().pushPose();
             g.pose().translate(lx + 4, ly + 4, 0);
             g.pose().scale(5f, 5f, 1f);
             g.drawString(font, "§lNØX", 0, 0, 0xFFFFFFFF, true);
             g.pose().popPose();
         }
+        int ew = Math.max(64, Math.round(lw * 0.9f));
+        int eh = Math.round(ew / 8f);
+        g.blit(EDITION, lx + (lw - ew) / 2, ly + lh + 2, ew, eh, 0f, 0f, 128, 16, 128, 16);
 
-        // Bas de l'écran
-        g.drawString(font, "§8NØX Pack • fait par math_0235 • Minecraft " + SharedConstants.getCurrentVersion().getName(),
+        // Musique en cours
+        if (NoxMusic.hasTracks()) {
+            String title = NoxMusic.isStopped() ? "§7Musique arrêtée" : "§d♫ §f" + NoxMusic.title();
+            String pos = "§8" + NoxMusic.position();
+            int right = width - 8;
+            g.drawString(font, title, right - font.width(title), height - 46, 0xFFFFFFFF, true);
+            g.drawString(font, pos, right - font.width(pos), height - 12, 0xFFFFFFFF, false);
+        }
+
+        g.drawString(font, "§8NØX Java Edition • fait par math_0235 • Minecraft " + SharedConstants.getCurrentVersion().getName(),
                 4, height - 12, 0xFFFFFFFF, false);
-        String droite = "§8kick.com/math-0235";
-        g.drawString(font, droite, width - font.width(droite) - 4, height - 12, 0xFFFFFFFF, false);
     }
 
     @Override
@@ -178,9 +246,9 @@ public class NoxTitleScreen extends Screen {
         return false;
     }
 
-    /** Bouton en gros texte, comme le modèle : la couleur s'allume au survol. */
+    /** Bouton en gros texte : la couleur s'allume au survol. */
     static class NoxTextButton extends Button {
-        private final String text;
+        private String text;
         private final float scale;
         private final int color;
         private final int hoverColor;
@@ -194,6 +262,10 @@ public class NoxTitleScreen extends Screen {
             this.scale = scale;
             this.color = color;
             this.hoverColor = hoverColor;
+        }
+
+        void setText(String t) {
+            this.text = t;
         }
 
         @Override

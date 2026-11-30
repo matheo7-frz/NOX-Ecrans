@@ -5,6 +5,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 public class NoxEcransClient implements ClientModInitializer {
     @Override
@@ -16,5 +22,31 @@ public class NoxEcransClient implements ClientModInitializer {
 
         NoxEcrans.clickHook = BrowserManager::click;
         ClientTickEvents.END_CLIENT_TICK.register(BrowserManager::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(NoxMusic::tick);
+
+        // Liste des musiques (pack de ressources « NØX Musique »)
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+            @Override
+            public ResourceLocation getFabricId() {
+                return NoxEcrans.id("musiques");
+            }
+
+            @Override
+            public void onResourceManagerReload(ResourceManager manager) {
+                NoxMusic.reload(manager);
+            }
+        });
+
+        // Nom de la musique en bas des autres menus (réglages, solo, multijoueur...)
+        ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (client.level == null && !(screen instanceof NoxTitleScreen)) {
+                ScreenEvents.afterRender(screen).register((s, g, mx, my, pt) -> {
+                    String t = NoxMusic.title();
+                    if (!t.isEmpty() && !NoxMusic.isStopped()) {
+                        g.drawString(client.font, "§d♫ §7" + t, 4, s.height - 11, 0xFFFFFFFF, true);
+                    }
+                });
+            }
+        });
     }
 }
