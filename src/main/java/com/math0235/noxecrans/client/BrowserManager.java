@@ -277,8 +277,8 @@ public final class BrowserManager {
             BlockEntity be = mc.level.getBlockEntity(pos);
             boolean keep = false;
             if (be instanceof ScreenBlockEntity screen && !screen.getUrl().isEmpty()) {
-                BlockState st = be.getBlockState();
-                keep = st.getBlock() instanceof ScreenBlock
+                BlockState st = mc.level.getBlockState(pos);
+                keep = st.getBlock() instanceof ScreenBlock && !be.isRemoved()
                         && ScreenBlock.isMaster(mc.level, pos, st.getValue(ScreenBlock.FACING))
                         && mc.player.distanceToSqr(pos.getCenter()) < MAX_DISTANCE * MAX_DISTANCE;
             }

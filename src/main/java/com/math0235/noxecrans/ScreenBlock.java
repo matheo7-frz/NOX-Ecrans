@@ -83,8 +83,9 @@ public class ScreenBlock extends BaseEntityBlock {
 
     /** Même type de bloc (écran avec écran, télé avec télé) et même direction. */
     public static boolean isScreen(Level level, BlockPos pos, Direction facing, Block kind) {
+        if (!(kind instanceof ScreenBlock)) return false; // bloc cassé : plus d'écran ici
         BlockState s = level.getBlockState(pos);
-        return s.getBlock() == kind && s.getValue(FACING) == facing;
+        return s.getBlock() == kind && s.hasProperty(FACING) && s.getValue(FACING) == facing;
     }
 
     public static boolean isMaster(Level level, BlockPos pos, Direction facing) {

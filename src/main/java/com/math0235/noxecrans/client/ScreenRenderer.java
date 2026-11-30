@@ -27,8 +27,8 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
                        MultiBufferSource buffers, int packedLight, int packedOverlay) {
         Level level = be.getLevel();
         if (level == null) return;
-        BlockState state = be.getBlockState();
-        if (!(state.getBlock() instanceof ScreenBlock)) return;
+        BlockState state = level.getBlockState(be.getBlockPos());
+        if (!(state.getBlock() instanceof ScreenBlock) || be.isRemoved()) return;
 
         Direction facing = state.getValue(ScreenBlock.FACING);
         BlockPos pos = be.getBlockPos();
