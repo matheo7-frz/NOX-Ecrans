@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MusicManagerMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void nox$lecteurMenu(CallbackInfo ci) {
-        if (NoxMusic.controlling(Minecraft.getInstance())) {
+        if (NoxMusic.controlling(Minecraft.getInstance()) || com.math0235.noxecrans.client.BrowserManager.duck() > 0.5f) {
             ci.cancel();
         }
     }

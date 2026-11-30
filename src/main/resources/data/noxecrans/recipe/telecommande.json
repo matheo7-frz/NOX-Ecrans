@@ -1,22 +1,14 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "pattern": [
-    " R ",
-    " E ",
-    " I "
-  ],
-  "key": {
-    "R": {
-      "item": "minecraft:redstone_torch"
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
     },
-    "E": {
-      "item": "noxecrans:ecran"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    {
+      "item": "minecraft:redstone"
     }
-  },
+  ],
   "result": {
     "id": "noxecrans:telecommande",
     "count": 1

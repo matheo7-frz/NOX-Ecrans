@@ -29,7 +29,6 @@ import java.util.stream.Stream;
 /**
  * Bibliothèque de la télé : Musiques, Films et Séries.
  * Dossiers : .minecraft/noxecrans/musiques, films, series
- * + dossiers en plus dans config/noxecrans/bibliotheque.properties (ex : E:\filme).
  */
 public final class Library {
     private Library() { }
@@ -50,37 +49,15 @@ public final class Library {
             for (String d : new String[]{"musiques", "films", "series", "pages"}) {
                 Files.createDirectories(base().resolve(d));
             }
-            Path cfg = configFile();
-            if (!Files.exists(cfg)) {
-                Files.createDirectories(cfg.getParent());
-                String films = Files.isDirectory(Paths.get("E:\\filme")) ? "E:\\\\filme" : "";
-                String series = Files.isDirectory(Paths.get("E:\\serie")) ? "E:\\\\serie" : "";
-                String musiques = Files.isDirectory(Paths.get("E:\\hardcor")) ? "E:\\\\hardcor" : "";
-                String txt = "# NØX - Bibliothèque de la télé\n"
-                        + "# Dossiers en plus, séparés par ;   Exemple : films=E:\\\\filme;D:\\\\Videos\n"
-                        + "musiques=" + musiques + "\n"
-                        + "films=" + films + "\n"
-                        + "series=" + series + "\n";
-                Files.writeString(cfg, txt, StandardCharsets.UTF_8);
-            }
             generateAll();
         } catch (Exception ignored) {
         }
     }
 
+    /** Seulement les dossiers de la télé : noxecrans/musiques, films, series. Rien d'autre sur le PC. */
     private static List<Path> folders(String key) {
         List<Path> out = new ArrayList<>();
         out.add(base().resolve(key));
-        try {
-            Properties p = new Properties();
-            try (Reader r = Files.newBufferedReader(configFile(), StandardCharsets.UTF_8)) {
-                p.load(r);
-            }
-            for (String s : p.getProperty(key, "").split(";")) {
-                if (!s.isBlank()) out.add(Paths.get(s.trim()));
-            }
-        } catch (Exception ignored) {
-        }
         return out;
     }
 
@@ -97,86 +74,133 @@ public final class Library {
         return n.replace('_', ' ').trim();
     }
 
-    private static final Map<String, Integer> COUNTS = new LinkedHashMap<>();
+    private static final java.util.regex.Pattern SE = java.util.regex.Pattern.compile("(?i)S(\\d{1,2})[ ._-]?E(\\d{1,3})");
+    private static final java.util.regex.Pattern JUNK = java.util.regex.Pattern.compile(
+            "(?i)\\b(19\\d\\d|20\\d\\d|FRENCH|TRUEFRENCH|MULTI|VFF|VFQ|VOSTFR|VF|1080p|720p|2160p|4K|WEB|WEBRIP|WEB-DL|BLURAY|BDRIP|HDLIGHT|x264|x265|H264|H265|HEVC|AAC|mkv)\\b.*$");
 
-    public static String pageUri(String name) {
-        return base().resolve("pages").resolve(name + ".html").toUri().toString();
+    private static String cleanTitle(String raw) {
+        String t = raw.replace('.', ' ').replace('_', ' ').trim();
+        java.util.regex.Matcher y = java.util.regex.Pattern.compile("\\b(19\\d\\d|20\\d\\d)\\b").matcher(t);
+        String year = y.find() ? y.group(1) : null;
+        String c = JUNK.matcher(t).replaceFirst("").replaceAll("[\\s-]+$", "").trim();
+        if (c.isEmpty()) c = t;
+        return year != null && y.start() > 0 ? c + " (" + year + ")" : c;
     }
 
-    /** Recrée toutes les pages de la télé (accueil + listes). */
+    private static int num(String s) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(s);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    private static List<Path> scan(String kind, String[] exts, int depth) {
+        List<Path> out = new ArrayList<>();
+        for (Path root : folders(kind)) {
+            if (!Files.isDirectory(root)) continue;
+            try (Stream<Path> s = Files.walk(root, depth)) {
+                s.filter(Files::isRegularFile).filter(p -> hasExt(p, exts)).limit(4000).forEach(out::add);
+            } catch (Exception ignored) {
+            }
+        }
+        out.sort((a, b) -> a.toString().compareToIgnoreCase(b.toString()));
+        return out;
+    }
+
+    private static Path rootOf(String kind, Path f) {
+        for (Path r : folders(kind)) if (f.startsWith(r)) return r;
+        return f.getParent();
+    }
+
+    /** Adresse de la télé ; route = "" (accueil), "films", "series", "musiques". */
+    public static String pageUri(String route) {
+        String r = route == null || route.equals("accueil") ? "" : route;
+        return base().resolve("pages").resolve("tv.html").toUri().toString() + "#" + r;
+    }
+
+    /** Recrée la télé façon Netflix avec tous tes fichiers. */
     public static void generateAll() {
-        page("musiques");
-        page("films");
-        page("series");
-        String html = HOME
-                .replace("%NM%", String.valueOf(COUNTS.getOrDefault("musiques", 0)))
-                .replace("%NF%", String.valueOf(COUNTS.getOrDefault("films", 0)))
-                .replace("%NS%", String.valueOf(COUNTS.getOrDefault("series", 0)));
-        try {
-            Files.writeString(base().resolve("pages").resolve("accueil.html"), html, StandardCharsets.UTF_8);
+        JsonObject data = new JsonObject();
+
+        JsonArray films = new JsonArray();
+        for (Path f : scan("films", VIDEO, 3)) {
+            JsonObject o = new JsonObject();
+            o.addProperty("t", cleanTitle(nice(f)));
+            o.addProperty("u", f.toUri().toString());
+            films.add(o);
+        }
+        data.add("films", films);
+
+        // Séries : series/Nom/(Saison X/)épisode, ou épisodes en vrac nommés S01E01
+        Map<String, Map<String, List<Path>>> shows = new LinkedHashMap<>();
+        for (Path f : scan("series", VIDEO, 5)) {
+            Path rel = rootOf("series", f).relativize(f);
+            String file = nice(f);
+            java.util.regex.Matcher m = SE.matcher(file);
+            String show;
+            if (rel.getNameCount() > 1) show = rel.getName(0).toString();
+            else if (m.find() && m.start() > 0) show = cleanTitle(file.substring(0, m.start()));
+            else show = "Autres";
+            m = SE.matcher(file);
+            String season;
+            if (rel.getNameCount() > 2) season = rel.getName(1).toString();
+            else if (m.find()) season = "Saison " + Integer.parseInt(m.group(1));
+            else season = "Saison 1";
+            shows.computeIfAbsent(show.trim(), k -> new java.util.TreeMap<>((a, b) -> num(a) != num(b) ? num(a) - num(b) : a.compareToIgnoreCase(b)))
+                    .computeIfAbsent(season, k -> new ArrayList<>()).add(f);
+        }
+        JsonArray series = new JsonArray();
+        for (Map.Entry<String, Map<String, List<Path>>> sh : shows.entrySet()) {
+            JsonObject so = new JsonObject();
+            so.addProperty("n", sh.getKey());
+            JsonArray seasons = new JsonArray();
+            for (Map.Entry<String, List<Path>> se : sh.getValue().entrySet()) {
+                List<Path> eps = new ArrayList<>(se.getValue());
+                eps.sort((a, b) -> {
+                    java.util.regex.Matcher ma = SE.matcher(nice(a)), mb = SE.matcher(nice(b));
+                    int ea = ma.find() ? Integer.parseInt(ma.group(2)) : num(nice(a));
+                    int eb = mb.find() ? Integer.parseInt(mb.group(2)) : num(nice(b));
+                    return ea != eb ? ea - eb : a.compareTo(b);
+                });
+                JsonObject seo = new JsonObject();
+                seo.addProperty("n", se.getKey());
+                JsonArray ea = new JsonArray();
+                for (Path e : eps) {
+                    String file = nice(e);
+                    java.util.regex.Matcher m = SE.matcher(file);
+                    String title = m.find() ? "Épisode " + Integer.parseInt(m.group(2)) : cleanTitle(file);
+                    if (file.toUpperCase(Locale.ROOT).contains("FINAL")) title += " (final)";
+                    JsonObject eo = new JsonObject();
+                    eo.addProperty("t", title);
+                    eo.addProperty("u", e.toUri().toString());
+                    ea.add(eo);
+                }
+                seo.add("e", ea);
+                seasons.add(seo);
+            }
+            so.add("s", seasons);
+            series.add(so);
+        }
+        data.add("series", series);
+
+        JsonArray musiques = new JsonArray();
+        for (Path f : scan("musiques", AUDIO, 3)) {
+            JsonObject o = new JsonObject();
+            o.addProperty("t", nice(f));
+            o.addProperty("u", f.toUri().toString());
+            musiques.add(o);
+        }
+        data.add("musiques", musiques);
+
+        try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/tv/tv.html")) {
+            if (in == null) return;
+            String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());
+            Files.createDirectories(base().resolve("pages"));
+            Files.writeString(base().resolve("pages").resolve("tv.html"), html, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
         }
     }
 
-    /** Crée la page de la bibliothèque et renvoie son adresse (file:///...). */
-    public static String page(String kind) {
-        boolean music = kind.equals("musiques");
-        boolean series = kind.equals("series");
-        String[] exts = music ? AUDIO : VIDEO;
-        Map<String, List<String[]>> groups = new LinkedHashMap<>();
-        int count = 0;
-        for (Path root : folders(kind)) {
-            if (!Files.isDirectory(root)) continue;
-            try (Stream<Path> s = Files.walk(root, series ? 4 : 3)) {
-                List<Path> files = s.filter(Files::isRegularFile).filter(p -> hasExt(p, exts))
-                        .sorted((a, b) -> a.toString().compareToIgnoreCase(b.toString())).toList();
-                for (Path f : files) {
-                    if (count++ > 3000) break;
-                    Path rel = root.relativize(f);
-                    String group;
-                    if (rel.getNameCount() > 1) {
-                        StringBuilder sb = new StringBuilder();
-                        for (int i = 0; i < rel.getNameCount() - 1; i++) {
-                            if (i > 0) sb.append(" – ");
-                            sb.append(rel.getName(i).toString());
-                        }
-                        group = sb.toString();
-                    } else {
-                        group = series ? "Autres" : "";
-                    }
-                    groups.computeIfAbsent(group, k -> new ArrayList<>())
-                            .add(new String[]{nice(f), f.toUri().toString()});
-                }
-            } catch (Exception ignored) {
-            }
-        }
-
-        COUNTS.put(kind, Math.max(0, Math.min(count, 3001)));
-        JsonArray items = new JsonArray();
-        for (Map.Entry<String, List<String[]>> g : groups.entrySet()) {
-            for (String[] it : g.getValue()) {
-                JsonObject o = new JsonObject();
-                o.addProperty("t", it[0]);
-                o.addProperty("u", it[1]);
-                o.addProperty("g", g.getKey());
-                items.add(o);
-            }
-        }
-        String titre = music ? "MUSIQUES" : series ? "SÉRIES" : "FILMS";
-        String vide = "Aucun fichier. Mets tes " + (music ? "musiques" : series ? "séries (un dossier par série)" : "films")
-                + " dans : " + base().resolve(kind).toString().replace("\\", "\\\\");
-        String html = TEMPLATE
-                .replace("%TITRE%", titre)
-                .replace("%MODE%", music ? "music" : "video")
-                .replace("%VIDE%", new Gson().toJson(vide))
-                .replace("%ITEMS%", items.toString());
-        try {
-            Path out = base().resolve("pages").resolve(kind + ".html");
-            Files.writeString(out, html, StandardCharsets.UTF_8);
-            return out.toUri().toString();
-        } catch (Exception e) {
-            return "";
-        }
+    public static boolean isTvUrl(String url) {
+        return url != null && url.startsWith("file:") && url.contains("/noxecrans/pages/tv.html");
     }
 
     /** Copie les musiques du pack « NØX Musique » dans noxecrans/musiques (pour la télé). */
@@ -213,101 +237,5 @@ public final class Library {
         t.start();
     }
 
-    private static final String HOME = """
-<!doctype html><html><head><meta charset="utf-8"><title>Télé NØX</title><style>
-*{box-sizing:border-box}
-body{margin:0;height:100vh;background:radial-gradient(ellipse at 30% 20%,#3a1760 0%,#0c0912 60%);color:#fff;
-  font-family:'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{padding:4vh 5vw 0;display:flex;align-items:baseline;gap:2vw}
-h1{margin:0;font-size:9vh;font-weight:900;letter-spacing:.5vh}
-h1 b{color:#b050ff}
-#clock{margin-left:auto;font-size:5vh;color:#d6c4f0;font-weight:700}
-.sub{padding:0 5vw;color:#9a88b5;font-size:2.6vh}
-.tiles{flex:1;display:flex;gap:3vw;padding:5vh 5vw 7vh}
-.tile{flex:1;border-radius:2.5vh;background:linear-gradient(160deg,#2a1340,#140c1e);border:.4vh solid #4a2575;
-  display:flex;flex-direction:column;justify-content:flex-end;padding:4vh 3vw;cursor:pointer;transition:transform .15s,border-color .15s;
-  position:relative;overflow:hidden}
-.tile:hover{transform:scale(1.04);border-color:#d08cff}
-.tile .ic{position:absolute;top:3vh;right:2.5vw;font-size:16vh;opacity:.9}
-.tile h2{margin:0;font-size:7vh;font-weight:900}
-.tile p{margin:.5vh 0 0;font-size:3vh;color:#c9b6e6}
-.m{background:linear-gradient(160deg,#5a1a6e,#160a20)} .f{background:linear-gradient(160deg,#6e1a2a,#200a10)} .s{background:linear-gradient(160deg,#1a3a6e,#0a1020)}
-</style></head><body>
-<header><h1>TÉLÉ <b>NØX</b></h1><div id="clock"></div></header>
-<div class="sub">fait par math_0235</div>
-<div class="tiles">
- <div class="tile m" onclick="location.href='musiques.html'"><div class="ic">🎵</div><h2>Musiques</h2><p>%NM% titres</p></div>
- <div class="tile f" onclick="location.href='films.html'"><div class="ic">🎬</div><h2>Films</h2><p>%NF% films</p></div>
- <div class="tile s" onclick="location.href='series.html'"><div class="ic">📺</div><h2>Séries</h2><p>%NS% épisodes</p></div>
-</div>
-<script>
-function t(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
-t();setInterval(t,10000);
-</script></body></html>
-""";
 
-    private static final String TEMPLATE = """
-<!doctype html><html><head><meta charset="utf-8"><title>NØX %TITRE%</title><style>
-*{box-sizing:border-box}
-body{margin:0;background:#0c0912;color:#eee;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;height:100vh}
-header{height:84px;padding:0 32px;display:flex;align-items:center;gap:18px;font-size:40px;font-weight:900;letter-spacing:2px;
-  background:linear-gradient(90deg,#2a0f45,#0c0912);border-bottom:2px solid #b050ff}
-header b{color:#b050ff}
-header small{margin-left:auto;font-size:18px;color:#9a88b5;font-weight:600;letter-spacing:0}
-#list{position:absolute;top:84px;bottom:96px;left:0;right:0;overflow:auto;padding:12px 28px 24px}
-.group{margin:22px 0 8px;color:#c98bff;font-weight:800;font-size:26px}
-.item{display:flex;align-items:center;gap:14px;padding:14px 18px;margin:6px 0;border-left:5px solid #6a2aa0;background:#17101f;
-  font-size:24px;cursor:pointer;border-radius:6px;transition:background .15s}
-.item:hover{background:#2a1340;border-left-color:#d08cff}
-.item.on{background:#3a1760;border-left-color:#ff4fd8}
-.item i{color:#7d6a99;font-style:normal;width:46px;text-align:right}
-#bar{position:absolute;bottom:0;left:0;right:0;height:96px;background:#120b1b;display:flex;align-items:center;gap:14px;
-  padding:0 28px;border-top:2px solid #b050ff}
-#now{flex:1;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-#now span{color:#b050ff}
-button{background:#2a1340;color:#fff;border:2px solid #6a2aa0;font-size:26px;min-width:64px;height:56px;border-radius:8px;cursor:pointer}
-button:hover{border-color:#d08cff;background:#3a1760}
-#prog{position:absolute;left:0;right:0;bottom:96px;height:5px;background:#24182f}
-#prog div{height:100%;width:0;background:linear-gradient(90deg,#b050ff,#ff4fd8)}
-#v{position:fixed;inset:0;width:100vw;height:100vh;background:#000;display:none;z-index:5}
-#back{position:fixed;top:18px;left:18px;z-index:6;display:none;opacity:.85}
-.empty{margin:60px auto;max-width:900px;text-align:center;font-size:26px;color:#9a88b5;line-height:1.5}
-</style></head><body>
-<header><button onclick="location.href='accueil.html'" style="font-size:22px;height:48px">⌂ Accueil</button>NØX <b>%TITRE%</b><small>fait par math_0235</small></header>
-<div id="list"></div><div id="prog"><div></div></div>
-<div id="bar"><button onclick="prev()">⏮</button><button id="pp" onclick="toggle()">⏯</button><button onclick="next()">⏭</button>
-<button id="mix" onclick="shuffle=!shuffle;this.style.borderColor=shuffle?'#ff4fd8':''">🔀</button>
-<div id="now">Choisis dans la liste…</div></div>
-<video id="v" controls></video><button id="back" onclick="closeVideo()">✕ Liste</button><audio id="a"></audio>
-<script>
-const MODE="%MODE%", ITEMS=%ITEMS%, VIDE=%VIDE%;
-let cur=-1, shuffle=false;
-const list=document.getElementById('list'), a=document.getElementById('a'), v=document.getElementById('v');
-const media=()=>MODE==='music'?a:v;
-function render(){
-  if(!ITEMS.length){list.innerHTML='<div class="empty">'+VIDE+'</div>';return;}
-  let g=null,h='';
-  ITEMS.forEach((it,i)=>{ if(it.g&&it.g!==g){g=it.g;h+='<div class="group">'+esc(g)+'</div>';}
-    h+='<div class="item" id="it'+i+'" onclick="play('+i+')"><i>'+(i+1)+'</i>'+esc(it.t)+'</div>'; });
-  list.innerHTML=h;
-}
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function play(i){
-  if(!ITEMS.length)return; cur=(i+ITEMS.length)%ITEMS.length;
-  document.querySelectorAll('.item.on').forEach(e=>e.classList.remove('on'));
-  const el=document.getElementById('it'+cur); if(el){el.classList.add('on');el.scrollIntoView({block:'center'});}
-  const m=media(); m.src=ITEMS[cur].u; m.play();
-  document.getElementById('now').innerHTML='<span>▶</span> '+esc(ITEMS[cur].t);
-  if(MODE!=='music'){v.style.display='block';document.getElementById('back').style.display='block';}
-}
-function next(){play(shuffle?Math.floor(Math.random()*ITEMS.length):cur+1);}
-function prev(){play(cur-1);}
-function toggle(){const m=media(); if(cur<0){play(0);return;} m.paused?m.play():m.pause();}
-function closeVideo(){v.pause();v.style.display='none';document.getElementById('back').style.display='none';}
-[a,v].forEach(m=>{ m.addEventListener('ended',next);
-  m.addEventListener('timeupdate',()=>{document.querySelector('#prog div').style.width=(m.duration?100*m.currentTime/m.duration:0)+'%';});
-  m.addEventListener('error',()=>{document.getElementById('now').innerHTML='<span>⚠</span> Format non lu : '+esc(ITEMS[cur].t)+' (essaie MP4 ou WEBM)';});});
-render();
-</script></body></html>
-""";
 }

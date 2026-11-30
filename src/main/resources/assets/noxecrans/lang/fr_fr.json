@@ -2,5 +2,7 @@
   "block.noxecrans.ecran": "Écran",
   "block.noxecrans.pc": "PC",
   "item.noxecrans.telecommande": "Télécommande",
-  "block.noxecrans.tele": "Télé NØX"
+  "block.noxecrans.tele": "Télé NØX",
+  "key.noxecrans.cinema": "Mode cinéma (télé en plein écran)",
+  "key.categories.noxecrans": "NØX"
 }

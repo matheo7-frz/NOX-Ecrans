@@ -29,7 +29,7 @@ public class TvScreen extends Screen {
         int cx = width / 2;
         int y = height / 2 - 60;
 
-        addRenderableWidget(Button.builder(Component.literal(isOn() ? "§lAccueil" : "§l§aAllumer la télé"), b -> open("accueil"))
+        addRenderableWidget(Button.builder(Component.literal(isOn() ? "§lAccueil" : "§l§aAllumer la télé"), b -> open(""))
                 .bounds(cx - 150, y, 300, 24).build());
 
         addRenderableWidget(Button.builder(Component.literal("§d♫ Musiques"), b -> open("musiques"))

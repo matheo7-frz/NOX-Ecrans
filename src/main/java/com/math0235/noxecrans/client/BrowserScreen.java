@@ -28,6 +28,8 @@ public class BrowserScreen extends Screen {
     private final boolean owned;
     private final String startUrl;
     private final BrowserManager.Entry entry;
+    private boolean cinema = false;
+    private long openedAt = 0;
     private EditBox addressBar;
 
     // Zone où la page est dessinée (coordonnées de l'interface)
@@ -47,6 +49,12 @@ public class BrowserScreen extends Screen {
 
     public static BrowserScreen shared(BrowserManager.Entry entry) {
         return new BrowserScreen(entry.browser, false, null, entry);
+    }
+
+    public static BrowserScreen cinema(BrowserManager.Entry entry) {
+        BrowserScreen s = new BrowserScreen(entry.browser, false, null, entry);
+        s.cinema = true;
+        return s;
     }
 
     private double scale() {
@@ -87,9 +95,10 @@ public class BrowserScreen extends Screen {
     }
 
     private void layout() {
-        int availY = BAR;
+        int availY = cinema ? 0 : BAR;
         int availW = width;
-        int availH = height - BAR;
+        int availH = height - availY;
+        if (openedAt == 0) openedAt = net.minecraft.Util.getMillis();
         if (owned) {
             x0 = 0; y0 = availY; dw = availW; dh = availH;
             if (browser != null && dw > 10 && dh > 10) {
@@ -135,7 +144,7 @@ public class BrowserScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        if (!owned) {
+        if (!owned && !cinema) {
             g.drawCenteredString(font, "§lNØX Écran§r §7— souris et clavier contrôlent l'écran • Échap pour quitter", width / 2, 8, 0xFFFFFF);
         }
         if (browser == null) {
@@ -154,11 +163,14 @@ public class BrowserScreen extends Screen {
         BufferUploader.drawWithShader(buffer.build());
         RenderSystem.setShaderTexture(0, 0);
         RenderSystem.enableDepthTest();
+        if (cinema && net.minecraft.Util.getMillis() - openedAt < 3000) {
+            g.drawCenteredString(font, "§7Mode cinéma • Échap pour revenir au jeu", width / 2, 6, 0xFFFFFF);
+        }
     }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0xFF101014);
+        g.fill(0, 0, width, height, cinema ? 0xFF000000 : 0xFF101014);
     }
 
     @Override

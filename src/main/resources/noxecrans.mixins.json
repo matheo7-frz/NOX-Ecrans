@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "MinecraftMixin",
-    "MusicManagerMixin"
+    "MusicManagerMixin",
+    "OptionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

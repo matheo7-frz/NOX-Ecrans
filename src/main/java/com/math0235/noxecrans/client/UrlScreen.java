@@ -81,8 +81,8 @@ public class UrlScreen extends Screen {
     }
 
     private void library(String kind) {
-        String url = Library.page(kind);
-        if (!url.isEmpty()) send(url);
+        Library.generateAll();
+        send(Library.pageUri(kind));
     }
 
     private void js(String code) {

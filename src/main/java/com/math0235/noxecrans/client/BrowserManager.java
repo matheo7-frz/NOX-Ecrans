@@ -16,6 +16,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashMap;
+import java.util.Collections;
+import java.util.WeakHashMap;
+import org.cef.browser.CefBrowser;
+import org.cef.handler.CefDisplayHandlerAdapter;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
@@ -85,6 +89,7 @@ public final class BrowserManager {
     public static boolean click(BlockPos master, Direction facing, Vec3 hit) {
         Entry e = BROWSERS.get(master);
         if (e == null || e.width <= 0) return false;
+        if (Library.isTvUrl(e.url)) return remote(master, facing, hit, "primary");
         Direction r = ScreenBlock.right(facing);
         double lx = hit.x - master.getX();
         double ly = hit.y - master.getY();
@@ -105,6 +110,112 @@ public final class BrowserManager {
     }
 
     private static final Map<BlockPos, Entry> BROWSERS = new HashMap<>();
+
+    // ---------- État de lecture (la page écrit « NOX|playing » dans son titre) ----------
+    private static final Map<CefBrowser, Boolean> PLAYING = Collections.synchronizedMap(new WeakHashMap<>());
+    private static boolean titleHooked = false;
+
+    private static void hookTitles() {
+        if (titleHooked || !MCEF.isInitialized()) return;
+        titleHooked = true;
+        MCEF.getClient().addDisplayHandler(new CefDisplayHandlerAdapter() {
+            @Override
+            public void onTitleChange(CefBrowser browser, String title) {
+                if (title != null && title.startsWith("NOX|")) PLAYING.put(browser, title.equals("NOX|playing"));
+            }
+        });
+    }
+
+    /** Vrai si l'écran est en train de jouer (pages NØX) ou s'il affiche un autre site (YouTube...). */
+    private static boolean isPlaying(Entry e) {
+        Boolean p = PLAYING.get(e.browser);
+        return p != null ? p : !Library.isTvUrl(e.url);
+    }
+
+    // ---------- Son du jeu baissé pendant qu'on regarde ----------
+    private static float duck = 0f;
+
+    public static float duck() {
+        return duck;
+    }
+
+    private static void updateDuck(Minecraft mc) {
+        float target = 0f;
+        for (Entry e : BROWSERS.values()) {
+            if (e.lastVolume > 0.05f && isPlaying(e)) target = 1f;
+        }
+        float old = duck;
+        duck += Mth.clamp(target - duck, -0.05f, 0.05f);
+        if (Math.abs(duck - old) > 0.0001f) {
+            for (SoundSource src : SoundSource.values()) {
+                if (src != SoundSource.MASTER) {
+                    mc.getSoundManager().updateSourceVolume(src, mc.options.getSoundSourceVolume(src));
+                }
+            }
+            if (duck > 0.5f) mc.getMusicManager().stopPlaying();
+        }
+    }
+
+    /** Télécommande : "primary" (clic droit), "next", "prev", "back". */
+    public static boolean remote(BlockPos master, Direction facing, Vec3 hit, String action) {
+        Entry e = BROWSERS.get(master);
+        if (e == null) return false;
+        if (Library.isTvUrl(e.url)) {
+            int px = 0, py = 0;
+            if (hit != null) {
+                int[] p = pixel(e, master, facing, hit);
+                if (p == null) return false;
+                px = p[0];
+                py = p[1];
+            }
+            runJs(e.browser, "window.noxRemote&&noxRemote('" + action + "'," + px + "," + py + ");");
+            return true;
+        }
+        if (action.equals("next")) {
+            runJs(e.browser, "(function(){var b=document.querySelector('.ytp-next-button');if(b){b.click();return;}"
+                    + "var v=document.querySelector('video');if(v)v.currentTime+=10;})();");
+            return true;
+        }
+        if (action.equals("prev")) {
+            runJs(e.browser, "(function(){var v=document.querySelector('video');if(v)v.currentTime-=10;})();");
+            return true;
+        }
+        return false;
+    }
+
+    /** Écran visé (jusqu'à 96 blocs) ou le plus proche qui joue. */
+    public static BlockPos target(Minecraft mc) {
+        if (mc.player == null || mc.level == null) return null;
+        var hr = mc.player.pick(96.0, 1.0f, false);
+        if (hr instanceof net.minecraft.world.phys.BlockHitResult bhr && hr.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            var st = mc.level.getBlockState(bhr.getBlockPos());
+            if (st.getBlock() instanceof ScreenBlock) {
+                BlockPos m = ScreenBlock.findMaster(mc.level, bhr.getBlockPos(), st.getValue(ScreenBlock.FACING));
+                if (BROWSERS.containsKey(m)) return m;
+            }
+        }
+        BlockPos best = null;
+        double bd = 48 * 48;
+        for (Map.Entry<BlockPos, Entry> me : BROWSERS.entrySet()) {
+            double d = mc.player.getEyePosition().distanceToSqr(me.getValue().center);
+            if (d < bd) { bd = d; best = me.getKey(); }
+        }
+        return best;
+    }
+
+    private static int[] pixel(Entry e, BlockPos master, Direction facing, Vec3 hit) {
+        Direction r = ScreenBlock.right(facing);
+        double lx = hit.x - master.getX();
+        double ly = hit.y - master.getY();
+        double lz = hit.z - master.getZ();
+        double blx = 0.5 + facing.getStepX() * 0.5 - r.getStepX() * 0.5;
+        double blz = 0.5 + facing.getStepZ() * 0.5 - r.getStepZ() * 0.5;
+        double along = (lx - blx) * r.getStepX() + (lz - blz) * r.getStepZ();
+        double u = along / e.sizeW;
+        double v = 1.0 - ly / e.sizeH;
+        if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+        return new int[]{(int) (u * e.width), (int) (v * e.height)};
+    }
     private static int counter = 0;
 
     public static Entry get(BlockPos pos) {
@@ -151,7 +262,10 @@ public final class BrowserManager {
     }
 
     public static void tick(Minecraft mc) {
-        if (BROWSERS.isEmpty()) return;
+        if (BROWSERS.isEmpty()) {
+            if (duck > 0f) updateDuck(mc);
+            return;
+        }
         if (mc.level == null || mc.player == null) {
             closeAll();
             return;
@@ -175,6 +289,9 @@ public final class BrowserManager {
                 mc.getTextureManager().release(e.texture);
             }
         }
+
+        hookTitles();
+        updateDuck(mc);
 
         // Mise à jour du son toutes les demi-secondes
         ticks++;
