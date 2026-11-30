@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "IIG",
+  "BA ",
+  "W  "
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "G": {
+   "item": "minecraft:glowstone_dust"
+  },
+  "B": {
+   "item": "minecraft:blaze_rod"
+  },
+  "A": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "W": {
+   "item": "minecraft:dark_oak_planks"
+  }
+ },
+ "result": {
+  "id": "noxecrans:revolver",
+  "count": 1
+ }
+}

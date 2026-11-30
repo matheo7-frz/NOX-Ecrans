@@ -60,10 +60,12 @@ html,body{height:100%;background:#0b0810;color:#fff;font-family:'Segoe UI',Arial
 .ctl .tt{margin-left:auto;font-size:20px;color:#ddd}
 #nextbox{position:absolute;right:40px;bottom:140px;background:rgba(20,13,28,.95);border:2px solid #b050ff;border-radius:10px;padding:18px 24px;font-size:22px;display:none}
 #nextbox .b{margin-top:12px;font-size:20px;padding:9px 20px}
-#ov .ctl .ib{font-size:30px;padding:14px 22px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid transparent}
+#ov .ctl{gap:12px;flex-wrap:nowrap}
+#ov .ctl .ib,#ov .top .ib{width:auto;height:auto;min-width:0;white-space:nowrap;font:700 24px/1 system-ui,Segoe UI,Arial,sans-serif;padding:14px 22px;border-radius:12px;background:rgba(255,255,255,.14);border:2px solid transparent;color:#fff}
+#ov .ctl .ib.main{background:#fff;color:#111;padding:14px 30px}
+#ov .ctl .ib.quit{background:rgba(255,61,110,.85)}
 #ov .ctl .ib:hover,#ov .top .ib:hover{border-color:#b050ff;background:rgba(176,80,255,.35)}
-#ov .ctl .ib small{font-size:20px;margin-left:6px}
-#ov .top .ib{font-size:26px;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.12)}
+
 #seek{height:16px!important}
 #big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:110px;opacity:0;transition:opacity .4s;pointer-events:none}
 .empty{padding:120px 48px;font-size:26px;color:#9a8db0;line-height:1.6}
@@ -77,12 +79,12 @@ html,body{height:100%;background:#0b0810;color:#fff;font-family:'Segoe UI',Arial
 <button class="ib" onclick="mNext()">⏭</button><div class="t" id="mtitle"></div><button class="ib" id="mshuf" onclick="shuf=!shuf;this.style.color=shuf?'#ff3d6e':'#fff'">🔀</button></div>
 <audio id="a"></audio>
 <div id="player"><video id="v"></video>
- <div id="ov"><div class="top"><button class="ib" onclick="closePlayer()">← Quitter</button><span id="ptitle"></span></div>
+ <div id="ov"><div class="top"><button class="ib" onclick="closePlayer()">&larr; Retour</button><span id="ptitle"></span></div>
   <div id="big">⏸</div>
   <div id="nextbox"><div id="nexttxt"></div><button class="b w" onclick="playNext()">▶ Épisode suivant</button></div>
   <div class="bot"><div id="seek"><div></div></div>
-   <div class="ctl"><button class="ib" id="pvb" onclick="playPrev()">⏮<small>Préc.</small></button><button class="ib" onclick="skip(-10)">⏪<small>-10 s</small></button><button class="ib" onclick="togglePlay()" id="ppb">⏸</button><button class="ib" onclick="skip(10)"><small>+10 s</small>⏩</button>
-   <button class="ib" id="nxb" onclick="playNext()"><small>Suiv.</small>⏭</button><button class="ib" onclick="closePlayer()">✕<small>Quitter</small></button><div class="tt" id="time"></div></div></div></div></div>
+   <div class="ctl"><button class="ib" id="pvb" onclick="playPrev()">Précédent</button><button class="ib" onclick="skip(-10)">- 10 s</button><button class="ib main" onclick="togglePlay()" id="ppb">Pause</button><button class="ib" onclick="skip(10)">+ 10 s</button>
+   <button class="ib" id="nxb" onclick="playNext()">Suivant</button><button class="ib quit" onclick="closePlayer()">Quitter</button><div class="tt" id="time"></div></div></div></div></div>
 <script>
 const DATA=%DATA%;
 const app=document.getElementById('app'),v=document.getElementById('v'),A=document.getElementById('a');
@@ -183,7 +185,7 @@ v.ontimeupdate=()=>{document.querySelector('#seek div').style.width=(v.duration?
  if(Math.floor(v.currentTime)%5===0)saveNow();
  if(qi<queue.length-1&&v.duration&&v.duration-v.currentTime<25&&document.getElementById('nextbox').style.display!=='block'){
   document.getElementById('nextbox').style.display='block';document.getElementById('nexttxt').textContent='À suivre : '+queue[qi+1].t}};
-v.onplay=v.onpause=()=>{document.getElementById('ppb').textContent=v.paused?'▶':'⏸';showOv()};
+v.onplay=v.onpause=()=>{document.getElementById('ppb').textContent=v.paused?'Lecture':'Pause';showOv()};
 function ovShown(){return document.getElementById('ov').classList.contains('show')}
 v.onended=()=>{saveNow(true);if(qi<queue.length-1){let n=5;const t=document.getElementById('nexttxt');t.textContent='Épisode suivant dans '+n+'…';
  document.getElementById('nextbox').style.display='block';showOv();nextT=setInterval(()=>{n--;t.textContent='Épisode suivant dans '+n+'…';if(n<=0){clearInterval(nextT);playNext()}},1000)}else closePlayer()};

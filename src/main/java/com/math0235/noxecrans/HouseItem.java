@@ -33,7 +33,8 @@ public class HouseItem extends Item {
         CHALET("chalet", "Chalet", 9),
         CABANE("cabane", "Cabane dans l'arbre", 11),
         VILLA("villa", "Villa avec piscine", 17),
-        GAMER("gamer", "Maison gamer", 11);
+        GAMER("gamer", "Maison gamer", 11),
+        ARCHITECTE("architecte", "Maison d'architecte", 15);
 
         final String id;
         final String nom;
@@ -67,6 +68,16 @@ public class HouseItem extends Item {
                 case CABANE -> cabane(b);
                 case VILLA -> villa(b);
                 case GAMER -> gamer(b);
+                case ARCHITECTE -> architecte(b);
+            }
+            // Jardin tout autour : pelouse, haies, fleurs, lampadaires et arbres
+            switch (type) {
+                case MODERNE -> jardin(b, 12, 10);
+                case CHALET -> jardin(b, 8, 8);
+                case CABANE -> jardin(b, 10, 10);
+                case VILLA -> jardin(b, 16, 16);
+                case GAMER -> jardin(b, 10, 8);
+                case ARCHITECTE -> jardin(b, 15, 13);
             }
             if (!player.getAbilities().instabuild) stack.shrink(1);
             player.displayClientMessage(Component.literal("§d" + type.nom + " construite ! §7(fait par math_0235)"), true);
@@ -489,5 +500,170 @@ public class HouseItem extends Item {
         b.meuble(W - 1, 1, 3, NoxEcrans.TOUR_GAMER, 'L');
         b.meuble(W - 1, 1, 6, NoxEcrans.LAMPE, 'L');
         b.meuble(1, 1, 6, NoxEcrans.LAMPE, 'R');
+    }
+
+    // ---------- Jardin autour de chaque maison ----------
+    private static boolean libre(Builder b, int x, int y, int z) {
+        return b.level.getBlockState(b.p(x, y, z)).canBeReplaced();
+    }
+
+    private static void arbre(Builder b, int x, int z, Block log, Block leaves) {
+        BlockState lv = leaves.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dy = 3; dy <= 6; dy++)
+                for (int dz = -2; dz <= 2; dz++) {
+                    int r = Math.abs(dx) + Math.abs(dz) + (dy == 6 ? 2 : dy == 3 ? 1 : 0);
+                    if (r <= 3 && libre(b, x + dx, dy, z + dz)) b.set(x + dx, dy, z + dz, lv);
+                }
+        for (int y = 1; y <= 5; y++) b.set(x, y, z, log);
+    }
+
+    private static void lampadaire(Builder b, int x, int z) {
+        if (!libre(b, x, 1, z)) return;
+        b.fill(x, 1, z, x, 2, z, Blocks.DARK_OAK_FENCE);
+        b.set(x, 3, z, Blocks.LANTERN);
+    }
+
+    private static void jardin(Builder b, int W, int D) {
+        int m = 3;
+        Block[] fleurs = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.ALLIUM,
+                Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.WHITE_TULIP, Blocks.LILY_OF_THE_VALLEY};
+        var rnd = b.level.getRandom();
+        BlockState haie = Blocks.AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        for (int x = -m; x <= W + m; x++) {
+            for (int z = -1; z <= D + m; z++) {
+                boolean dedans = x >= -1 && x <= W + 1 && z <= D + 1;
+                if (dedans) continue;
+                // sol : pelouse bien plate
+                for (int y = 1; y <= 4; y++) if (!libre(b, x, y, z) && b.level.getBlockState(b.p(x, y, z)).is(net.minecraft.tags.BlockTags.DIRT)) b.set(x, y, z, Blocks.AIR);
+                if (libre(b, x, 0, z) || b.level.getBlockState(b.p(x, 0, z)).is(net.minecraft.tags.BlockTags.DIRT)) b.set(x, 0, z, Blocks.GRASS_BLOCK);
+                if (libre(b, x, -1, z)) b.set(x, -1, z, Blocks.DIRT);
+                boolean bord = x == -m || x == W + m || z == D + m;
+                if (bord) {
+                    if (libre(b, x, 1, z)) b.set(x, 1, z, haie);
+                } else if (libre(b, x, 1, z) && rnd.nextInt(4) == 0) {
+                    b.set(x, 1, z, fleurs[rnd.nextInt(fleurs.length)]);
+                }
+            }
+        }
+        // Allée en pierre devant la porte et lampadaires
+        for (int x = W / 2 - 1; x <= W / 2 + 1; x++) if (libre(b, x, 1, -1) && !b.level.getBlockState(b.p(x, 0, -1)).is(Blocks.SMOOTH_QUARTZ)) b.set(x, 0, -1, Blocks.POLISHED_DEEPSLATE);
+        lampadaire(b, -m + 1, D + m - 1);
+        lampadaire(b, W + m - 1, D + m - 1);
+        lampadaire(b, -m + 1, 0);
+        lampadaire(b, W + m - 1, 0);
+        arbre(b, -m + 1, D / 2, Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES);
+        arbre(b, W + m - 1, D / 2 + 1, Blocks.OAK_LOG, Blocks.FLOWERING_AZALEA_LEAVES);
+    }
+
+    // ---------- Maison d'architecte (15 x 13), 2 étages, étage en porte-à-faux ----------
+    private static void architecte(Builder b) {
+        int W = 14, D = 12;
+        b.terrain(W + 1, 12, D + 1);
+        // Sols : intérieur en quartz, terrasse en bois foncé
+        b.fill(-1, 0, -1, W + 1, 0, D + 1, Blocks.POLISHED_DEEPSLATE);
+        b.fill(0, 0, 0, 10, 0, D, Blocks.SMOOTH_QUARTZ);
+        b.fill(11, 0, 0, W, 0, D, Blocks.STRIPPED_DARK_OAK_WOOD);
+        // Jacuzzi dans la terrasse
+        b.fill(12, -1, 8, 13, -1, 10, Blocks.SEA_LANTERN);
+        b.fill(12, 0, 8, 13, 0, 10, Blocks.WATER);
+        // Rez-de-chaussée : murs blancs
+        for (int y = 1; y <= 4; y++) {
+            for (int x = 0; x <= 10; x++) { b.set(x, y, 0, Blocks.WHITE_CONCRETE); b.set(x, y, D, Blocks.WHITE_CONCRETE); }
+            for (int z = 0; z <= D; z++) { b.set(0, y, z, Blocks.WHITE_CONCRETE); b.set(10, y, z, Blocks.WHITE_CONCRETE); }
+        }
+        b.fill(1, 1, 0, 9, 4, 0, Blocks.GLASS);                  // grande baie vitrée devant
+        b.fill(2, 1, D, 8, 3, D, Blocks.GLASS);                  // vitre derrière
+        b.fill(0, 2, 3, 0, 3, 9, Blocks.GLASS);                  // bande vitrée côté
+        b.fill(10, 1, 7, 10, 3, 11, Blocks.GLASS);               // vue sur la terrasse
+        b.porte(5, 1, 0, Blocks.DARK_OAK_DOOR, 'B');
+        b.porte(10, 1, 9, Blocks.DARK_OAK_DOOR, 'R');
+        // Dalle de l'étage (dépasse au-dessus de la terrasse)
+        b.fill(0, 5, 0, W, 5, D, Blocks.SMOOTH_QUARTZ);
+        for (int x : new int[]{3, 7}) for (int z : new int[]{3, 9}) b.set(x, 5, z, Blocks.SEA_LANTERN);
+        b.set(12, 5, 2, Blocks.SEA_LANTERN); b.set(12, 5, 10, Blocks.SEA_LANTERN);
+        // Poteaux noirs qui tiennent le porte-à-faux
+        for (int z : new int[]{0, D}) b.fill(W, 1, z, W, 4, z, Blocks.BLACK_CONCRETE);
+        // Étage : bois foncé + vitres du sol au plafond
+        for (int y = 6; y <= 9; y++) {
+            for (int x = 2; x <= W; x++) { b.set(x, y, 0, Blocks.STRIPPED_DARK_OAK_WOOD); b.set(x, y, D, Blocks.STRIPPED_DARK_OAK_WOOD); }
+            for (int z = 0; z <= D; z++) { b.set(2, y, z, Blocks.STRIPPED_DARK_OAK_WOOD); b.set(W, y, z, Blocks.STRIPPED_DARK_OAK_WOOD); }
+        }
+        b.fill(3, 6, 0, W - 1, 9, 0, Blocks.GLASS);
+        b.fill(W, 6, 2, W, 9, D - 2, Blocks.GLASS);
+        b.fill(4, 7, D, 12, 8, D, Blocks.GLASS);
+        // Toit-terrasse au-dessus du rez (côté gauche) avec garde-corps en verre
+        b.fill(0, 6, 0, 1, 6, D, Blocks.GLASS_PANE);
+        b.fill(0, 6, 0, 1, 6, 0, Blocks.GLASS_PANE);
+        // Toit plat avec bord noir et jardin suspendu
+        b.fill(1, 10, -1, W + 1, 10, D + 1, Blocks.SMOOTH_QUARTZ);
+        for (int x = 1; x <= W + 1; x++) { b.set(x, 10, -1, Blocks.BLACK_CONCRETE); b.set(x, 10, D + 1, Blocks.BLACK_CONCRETE); }
+        for (int z = -1; z <= D + 1; z++) { b.set(1, 10, z, Blocks.BLACK_CONCRETE); b.set(W + 1, 10, z, Blocks.BLACK_CONCRETE); }
+        for (int x : new int[]{5, 9, 12}) for (int z : new int[]{3, 9}) b.set(x, 10, z, Blocks.SEA_LANTERN);
+        b.fill(3, 11, 1, W - 1, 11, 1, Blocks.AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        // Escalier intérieur
+        for (int k = 1; k <= 4; k++) {
+            for (int x = 3; x <= 4; x++) {
+                b.set(x, k, 1 + k, b.facing(Blocks.QUARTZ_STAIRS, 'F').setValue(StairBlock.HALF, Half.BOTTOM));
+                b.set(x, 5, 1 + k, Blocks.AIR);
+            }
+        }
+        b.fill(5, 6, 2, 5, 6, 5, Blocks.GLASS_PANE);
+        // --- Rez : salon avec télé OLED 4x2 ---
+        for (int z = 2; z <= 5; z++) {
+            b.meuble(9, 1, z, NoxEcrans.MEUBLE_TV, 'L');
+            b.meuble(9, 2, z, NoxEcrans.TELE_OLED, 'L');
+            b.meuble(9, 3, z, NoxEcrans.TELE_OLED, 'L');
+            b.meuble(6, 1, z, NoxEcrans.CANAPE, 'R');
+        }
+        b.fill(7, 0, 2, 8, 0, 5, Blocks.GRAY_CONCRETE);
+        b.meuble(7, 1, 3, NoxEcrans.TABLE_BASSE, 'R');
+        b.meuble(7, 1, 4, NoxEcrans.TABLE_BASSE, 'R');
+        b.set(7, 2, 3, b.facing(NoxEcrans.TELEPHONE, 'R').setValue(PcBlock.BAS, true));
+        b.meuble(6, 1, 1, NoxEcrans.LAMPE, 'R');
+        // --- Rez : cuisine + îlot + salle à manger ---
+        b.meuble(1, 1, D - 1, Blocks.SMOKER, 'B');
+        b.meuble(2, 1, D - 1, Blocks.FURNACE, 'B');
+        b.set(3, 1, D - 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        b.set(4, 1, D - 1, Blocks.CRAFTING_TABLE);
+        b.set(5, 1, D - 1, Blocks.BARREL);
+        b.fill(1, 3, D - 1, 5, 3, D - 1, b.facing(Blocks.SPRUCE_TRAPDOOR, 'B').setValue(net.minecraft.world.level.block.TrapDoorBlock.HALF, Half.TOP));
+        b.fill(2, 1, 8, 4, 1, 8, Blocks.SMOOTH_QUARTZ);
+        b.set(3, 2, 8, Blocks.POTTED_RED_TULIP);
+        b.meuble(7, 1, 9, NoxEcrans.TABLE_BASSE, 'F');
+        b.meuble(7, 1, 10, NoxEcrans.TABLE_BASSE, 'F');
+        b.meuble(6, 1, 9, NoxEcrans.FAUTEUIL, 'R');
+        b.meuble(6, 1, 10, NoxEcrans.FAUTEUIL, 'R');
+        b.meuble(8, 1, 9, NoxEcrans.FAUTEUIL, 'L');
+        b.meuble(8, 1, 10, NoxEcrans.FAUTEUIL, 'L');
+        b.set(1, 1, 1, Blocks.POTTED_BAMBOO);
+        // --- Étage : chambre ---
+        b.lit(11, 6, 9, Blocks.GRAY_BED, 'F');
+        b.lit(12, 6, 9, Blocks.GRAY_BED, 'F');
+        b.meuble(10, 6, 11, NoxEcrans.LAMPE, 'B');
+        b.meuble(13, 6, 11, NoxEcrans.LAMPE, 'B');
+        b.fill(10, 6, 7, 13, 6, 8, Blocks.LIGHT_GRAY_CARPET);
+        // --- Étage : bureau gaming ---
+        b.meuble(6, 6, D - 1, NoxEcrans.BUREAU_GAMING, 'B');
+        b.meuble(7, 6, D - 1, NoxEcrans.BUREAU_GAMING, 'B');
+        b.meuble(6, 7, D - 1, NoxEcrans.PC, 'B');
+        b.meuble(7, 7, D - 1, NoxEcrans.PC_PORTABLE, 'B');
+        b.meuble(8, 6, D - 1, NoxEcrans.TOUR_GAMER, 'B');
+        b.meuble(6, 6, D - 2, NoxEcrans.FAUTEUIL_GAMING, 'F');
+        // --- Étage : salle de bain ---
+        b.fill(10, 6, 1, 13, 6, 4, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        b.fill(10, 7, 4, 13, 9, 4, Blocks.WHITE_STAINED_GLASS);
+        b.fill(10, 7, 1, 13, 7, 3, Blocks.AIR);
+        b.set(13, 7, 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        b.set(11, 7, 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        b.porte(10, 7, 4, Blocks.BIRCH_DOOR, 'B');
+        // Salon de l'étage devant la grande vitre
+        b.meuble(5, 6, 1, NoxEcrans.FAUTEUIL, 'F');
+        b.meuble(7, 6, 1, NoxEcrans.FAUTEUIL, 'F');
+        b.meuble(6, 6, 2, NoxEcrans.LAMPE, 'F');
+        // Terrasse : transats et plantes
+        b.meuble(12, 1, 2, NoxEcrans.FAUTEUIL, 'L');
+        b.meuble(12, 1, 4, NoxEcrans.FAUTEUIL, 'L');
+        b.set(W, 1, 6, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
     }
 }

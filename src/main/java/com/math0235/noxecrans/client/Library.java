@@ -141,6 +141,10 @@ public final class Library {
         t.start();
     }
 
+    public static String fluxUri() {
+        return LocalServer.base() + "os/flux.html";
+    }
+
     public static String osUri() {
         return LocalServer.base() + "os/index.html";
     }
@@ -237,12 +241,14 @@ public final class Library {
             Files.writeString(base().resolve("pages").resolve("tv.html"), html, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
         }
-        try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/os/index.html")) {
-            if (in == null) return;
-            String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());
-            Files.createDirectories(base().resolve("os"));
-            Files.writeString(base().resolve("os").resolve("index.html"), html, StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
+        for (String page : new String[]{"index.html", "flux.html"}) {
+            try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/os/" + page)) {
+                if (in == null) continue;
+                String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());
+                Files.createDirectories(base().resolve("os"));
+                Files.writeString(base().resolve("os").resolve(page), html, StandardCharsets.UTF_8);
+            } catch (Exception ignored) {
+            }
         }
     }
 

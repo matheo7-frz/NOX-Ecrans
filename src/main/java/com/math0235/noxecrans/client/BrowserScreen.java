@@ -29,6 +29,7 @@ public class BrowserScreen extends Screen {
     private final String startUrl;
     private final BrowserManager.Entry entry;
     private boolean cinema = false;
+    private boolean phone = false;
     private long openedAt = 0;
     private EditBox addressBar;
 
@@ -45,6 +46,13 @@ public class BrowserScreen extends Screen {
 
     public static BrowserScreen pc(String url) {
         return new BrowserScreen(null, true, url, null);
+    }
+
+    /** Téléphone Flux OS : écran vertical au milieu, le jeu reste visible derrière. */
+    public static BrowserScreen phone(String url) {
+        BrowserScreen s = new BrowserScreen(null, true, url, null);
+        s.phone = true;
+        return s;
     }
 
     public static BrowserScreen shared(BrowserManager.Entry entry) {
@@ -68,6 +76,17 @@ public class BrowserScreen extends Screen {
             browser = MCEF.createBrowser(startUrl, false);
         }
 
+        if (owned && phone) {
+            layout();
+            int bx = x0 + dw + 10;
+            addRenderableWidget(Button.builder(Component.literal("⌂"), b -> { if (browser != null) browser.loadURL(startUrl); })
+                    .bounds(bx, y0 + dh / 2 - 34, 22, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("<"), b -> { if (browser != null) browser.goBack(); })
+                    .bounds(bx, y0 + dh / 2 - 10, 22, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("§c✕"), b -> onClose())
+                    .bounds(bx, y0 + dh / 2 + 14, 22, 20).build());
+            return;
+        }
         if (owned) {
             addressBar = new EditBox(font, 76, 2, width - 134, 20, Component.literal("Adresse"));
             addressBar.setMaxLength(2048);
@@ -101,7 +120,13 @@ public class BrowserScreen extends Screen {
         int availW = width;
         int availH = height - availY;
         if (openedAt == 0) openedAt = net.minecraft.Util.getMillis();
-        if (owned) {
+        if (owned && phone) {
+            dh = height - 24;
+            dw = Math.round(dh * 9f / 19.5f);
+            x0 = (width - dw) / 2;
+            y0 = 12;
+            if (browser != null && dw > 10 && dh > 10) browser.resize((int) (dw * scale()), (int) (dh * scale()));
+        } else if (owned) {
             x0 = 0; y0 = availY; dw = availW; dh = availH;
             if (browser != null && dw > 10 && dh > 10) {
                 browser.resize((int) (dw * scale()), (int) (dh * scale()));
@@ -153,6 +178,13 @@ public class BrowserScreen extends Screen {
             g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... réessaie dans un instant.", width / 2, height / 2, 0xFFFFFF);
             return;
         }
+        if (phone) {
+            // Coque du téléphone
+            g.fill(x0 - 7, y0 - 7, x0 + dw + 7, y0 + dh + 7, 0xFF2A2A30);
+            g.fill(x0 - 5, y0 - 5, x0 + dw + 5, y0 + dh + 5, 0xFF050507);
+            g.fill(x0 + dw + 7, y0 + dh / 4, x0 + dw + 8, y0 + dh / 4 + 30, 0xFF3A3A42);
+            g.drawString(font, "§7Échap = ranger", 6, height - 12, 0xFFFFFF);
+        }
         RenderSystem.disableDepthTest();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, browser.getRenderer().getTextureID());
@@ -172,7 +204,7 @@ public class BrowserScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, cinema ? 0xFF000000 : 0xFF101014);
+        g.fill(0, 0, width, height, cinema ? 0xFF000000 : phone ? 0x88000000 : 0xFF101014);
     }
 
     @Override

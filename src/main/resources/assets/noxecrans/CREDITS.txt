@@ -1,0 +1,8 @@
+Modèles 3D utilisés dans NØX Écrans (fait par math_0235) — merci aux auteurs :
+- Jaguar - Stylized 3D Model — AnimalMesh 3D — CC BY-NC 4.0 — https://sketchfab.com/3d-models/jaguar-stylized-3d-model-487a40961776490582ebd1884563b028
+- Tortoise - Stylized 3D Model — AnimalMesh 3D — CC BY-NC 4.0 — https://sketchfab.com/3d-models/tortoise-stylized-3d-model-6962703a97874ca9adc45e02c66c73f1
+- Eurasian Robin (free download) — Nestaeric — CC BY 4.0 — https://sketchfab.com/3d-models/eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57
+- Robotic Hummingbird V4 — robotanimator — CC BY 4.0 — https://sketchfab.com/3d-models/robotic-hummingbird-v4-camera-eyes-turbine-bd0fbfd4494146b184fd44ae304f5bad
+- Custom Gaming PC — Yolala1232 — CC BY 4.0 — https://sketchfab.com/Yolala1232
+- Aether Spark Revolver — Visthétique — CC BY 4.0 — https://sketchfab.com/3d-models/aether-spark-revolver-5379b53d4db040e496b0c61d35bd6619
+Les modèles ont été simplifiés et convertis pour Minecraft. Usage non commercial (licences NC).

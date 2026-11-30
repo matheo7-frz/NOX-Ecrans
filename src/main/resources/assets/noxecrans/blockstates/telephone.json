@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "bas=false,facing=north": {
+   "model": "noxecrans:block/telephone"
+  },
+  "bas=true,facing=north": {
+   "model": "noxecrans:block/telephone_bas"
+  },
+  "bas=false,facing=east": {
+   "model": "noxecrans:block/telephone",
+   "y": 90
+  },
+  "bas=true,facing=east": {
+   "model": "noxecrans:block/telephone_bas",
+   "y": 90
+  },
+  "bas=false,facing=south": {
+   "model": "noxecrans:block/telephone",
+   "y": 180
+  },
+  "bas=true,facing=south": {
+   "model": "noxecrans:block/telephone_bas",
+   "y": 180
+  },
+  "bas=false,facing=west": {
+   "model": "noxecrans:block/telephone",
+   "y": 270
+  },
+  "bas=true,facing=west": {
+   "model": "noxecrans:block/telephone_bas",
+   "y": 270
+  }
+ }
+}

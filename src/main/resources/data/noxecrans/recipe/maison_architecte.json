@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DGD",
+    "QTQ",
+    "QPQ"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:stripped_dark_oak_log"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "T": {
+      "item": "noxecrans:tele_oled"
+    },
+    "P": {
+      "item": "noxecrans:pc"
+    }
+  },
+  "result": {
+    "id": "noxecrans:maison_architecte",
+    "count": 1
+  }
+}

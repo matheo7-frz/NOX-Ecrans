@@ -1,19 +1,34 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "noxecrans:block/pc_portable"
-    },
-    "facing=east": {
-      "model": "noxecrans:block/pc_portable",
-      "y": 90
-    },
-    "facing=south": {
-      "model": "noxecrans:block/pc_portable",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "noxecrans:block/pc_portable",
-      "y": 270
-    }
+ "variants": {
+  "bas=false,facing=north": {
+   "model": "noxecrans:block/pc_portable"
+  },
+  "bas=true,facing=north": {
+   "model": "noxecrans:block/pc_portable_bas"
+  },
+  "bas=false,facing=east": {
+   "model": "noxecrans:block/pc_portable",
+   "y": 90
+  },
+  "bas=true,facing=east": {
+   "model": "noxecrans:block/pc_portable_bas",
+   "y": 90
+  },
+  "bas=false,facing=south": {
+   "model": "noxecrans:block/pc_portable",
+   "y": 180
+  },
+  "bas=true,facing=south": {
+   "model": "noxecrans:block/pc_portable_bas",
+   "y": 180
+  },
+  "bas=false,facing=west": {
+   "model": "noxecrans:block/pc_portable",
+   "y": 270
+  },
+  "bas=true,facing=west": {
+   "model": "noxecrans:block/pc_portable_bas",
+   "y": 270
   }
+ }
 }

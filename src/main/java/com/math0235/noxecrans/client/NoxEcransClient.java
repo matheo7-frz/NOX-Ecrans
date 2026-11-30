@@ -21,10 +21,45 @@ public class NoxEcransClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockEntityRenderers.register(NoxEcrans.ECRAN_BE, ScreenRenderer::new);
+        // Modèles 3D : créatures, tour gamer, revolver
+        BlockEntityRenderers.register(NoxEcrans.TOUR_BE, TourRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.JAGUAR, ctx -> new CreatureRenderer<>(ctx, "jaguar", 0.6f));
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.TORTUE, ctx -> new CreatureRenderer<>(ctx, "tortue", 0.5f));
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.ROUGE_GORGE, ctx -> new CreatureRenderer<>(ctx, "rougegorge", 0.2f));
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.COLIBRI, ctx -> new CreatureRenderer<>(ctx, "colibri", 0.2f));
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.ETINCELLE,
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(NoxEcrans.REVOLVER,
+                (stack, mode, ps, buffers, light, overlay) -> {
+                    NxmModel m = NxmModel.get("revolver");
+                    if (m == null) return;
+                    ps.pushPose();
+                    ps.translate(0.5, 0.5, 0.5);
+                    switch (mode) {
+                        case GUI, FIXED, GROUND -> {
+                            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90));
+                            ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-15));
+                            ps.scale(1.15f, 1.15f, 1.15f);
+                            ps.translate(0, -0.2, -0.4);
+                        }
+                        case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
+                            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180));
+                            ps.scale(0.9f, 0.9f, 0.9f);
+                            ps.translate(0, -0.25, -0.35);
+                        }
+                        default -> {
+                            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180));
+                            ps.scale(0.7f, 0.7f, 0.7f);
+                            ps.translate(0, -0.2, -0.3);
+                        }
+                    }
+                    m.render(ps, buffers, light, overlay, "idle", 0f);
+                    ps.popPose();
+                });
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.SEAT,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(
-                net.minecraft.client.renderer.RenderType.cutout(), NoxEcrans.PC_PORTABLE, NoxEcrans.LAMPE);
+                net.minecraft.client.renderer.RenderType.cutout(), NoxEcrans.PC_PORTABLE, NoxEcrans.LAMPE, NoxEcrans.TELEPHONE);
 
         NoxEcrans.openScreenGui = pos -> Minecraft.getInstance().setScreen(new UrlScreen(pos));
         NoxEcrans.openTvGui = pos -> Minecraft.getInstance().setScreen(new TvScreen(pos));
@@ -33,6 +68,10 @@ public class NoxEcransClient implements ClientModInitializer {
             Minecraft.getInstance().setScreen(BrowserScreen.pc(Library.osUri()));
         };
 
+        NoxEcrans.openPhone = () -> {
+            Library.generateAll();
+            Minecraft.getInstance().setScreen(BrowserScreen.phone(Library.fluxUri()));
+        };
         NoxEcrans.clickHook = BrowserManager::click;
         Library.init();
         ClientTickEvents.END_CLIENT_TICK.register(BrowserManager::tick);
@@ -44,6 +83,9 @@ public class NoxEcransClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (cinema.consumeClick()) RemoteControl.cinema(mc);
         });
+
+        // Touches de la télécommande (F4 pour les changer)
+        TvKeys.init();
 
         // Touche B : emotes
         KeyMapping emotes = KeyBindingHelper.registerKeyBinding(new KeyMapping(

@@ -1,0 +1,190 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "a": "noxecrans:block/alu",
+  "k": "noxecrans:block/clavier_portable",
+  "s": "noxecrans:block/ecran_portable",
+  "b": "noxecrans:block/plastique_noir",
+  "particle": "noxecrans:block/alu"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    -8.5,
+    3.5
+   ],
+   "to": [
+    14,
+    -7.9,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#a"
+    },
+    "south": {
+     "texture": "#a"
+    },
+    "east": {
+     "texture": "#a"
+    },
+    "west": {
+     "texture": "#a"
+    },
+    "up": {
+     "texture": "#k"
+    },
+    "down": {
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    2.3,
+    -8.5,
+    3.8
+   ],
+   "to": [
+    13.7,
+    -8.45,
+    11.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b"
+    },
+    "south": {
+     "texture": "#b"
+    },
+    "east": {
+     "texture": "#b"
+    },
+    "west": {
+     "texture": "#b"
+    },
+    "up": {
+     "texture": "#b"
+    },
+    "down": {
+     "texture": "#b"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    -7.9,
+    11.2
+   ],
+   "to": [
+    9,
+    -7.5,
+    11.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b"
+    },
+    "south": {
+     "texture": "#b"
+    },
+    "east": {
+     "texture": "#b"
+    },
+    "west": {
+     "texture": "#b"
+    },
+    "up": {
+     "texture": "#b"
+    },
+    "down": {
+     "texture": "#b"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    -7.9,
+    11
+   ],
+   "to": [
+    14,
+    1.0999999999999996,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s"
+    },
+    "south": {
+     "texture": "#a"
+    },
+    "east": {
+     "texture": "#a"
+    },
+    "west": {
+     "texture": "#a"
+    },
+    "up": {
+     "texture": "#a"
+    },
+    "down": {
+     "texture": "#a"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     -7.9,
+     11.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    2.4,
+    -7.5,
+    10.95
+   ],
+   "to": [
+    13.6,
+    0.6999999999999993,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s"
+    },
+    "south": {
+     "texture": "#s"
+    },
+    "east": {
+     "texture": "#s"
+    },
+    "west": {
+     "texture": "#s"
+    },
+    "up": {
+     "texture": "#s"
+    },
+    "down": {
+     "texture": "#s"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     -7.9,
+     11.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  }
+ ]
+}
