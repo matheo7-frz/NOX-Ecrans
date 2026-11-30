@@ -195,7 +195,18 @@ const STORE=[
  {id:'slither',n:'Slither',u:'https://slither.io',i:'∿',c:'#2d8a2d',k:'Jeux'},
  {id:'chess',n:'Échecs',u:'https://lichess.org',i:'♞',c:'#fff;color:#000',k:'Jeux'},
  {id:'geo',n:'GeoGuessr',u:'https://www.geoguessr.com',i:'⊕',c:'#1a237e',k:'Jeux'},
- {id:'crazy',n:'CrazyGames',u:'https://www.crazygames.fr',i:'☺',c:'#6c2bd9',k:'Jeux'}
+ {id:'crazy',n:'CrazyGames',u:'https://www.crazygames.fr',i:'☺',c:'#6c2bd9',k:'Jeux'},
+ {id:'netflix',n:'Netflix',u:'https://www.netflix.com',i:'N',c:'#000',k:'Vidéo'},
+ {id:'disney',n:'Disney+',u:'https://www.disneyplus.com',i:'D',c:'#113ccf',k:'Vidéo'},
+ {id:'whatsapp',n:'WhatsApp',u:'https://web.whatsapp.com',i:'W',c:'#25d366',k:'Social'},
+ {id:'snapchat',n:'Snapchat',u:'https://web.snapchat.com',i:'S',c:'#fffc00;color:#000',k:'Social'},
+ {id:'pinterest',n:'Pinterest',u:'https://www.pinterest.com',i:'P',c:'#e60023',k:'Social'},
+ {id:'deezer',n:'Deezer',u:'https://www.deezer.com',i:'D',c:'#a238ff',k:'Musique'},
+ {id:'chatgpt',n:'Claude',u:'https://claude.ai',i:'C',c:'#d97757',k:'Outils'},
+ {id:'gmail',n:'Gmail',u:'https://mail.google.com',i:'M',c:'#fff;color:#ea4335',k:'Outils'},
+ {id:'drive',n:'Google Drive',u:'https://drive.google.com',i:'▲',c:'#fff;color:#1fa463',k:'Outils'},
+ {id:'skribbl',n:'Skribbl.io',u:'https://skribbl.io',i:'✎',c:'#2b6fd6',k:'Jeux'},
+ {id:'gartic',n:'Gartic Phone',u:'https://garticphone.com/fr',i:'☎',c:'#6a2bd9',k:'Jeux'}
 ];
 // Vraies icônes des sites (chargées depuis Internet, comme les favoris d'un navigateur)
 function favUrl(u){let h='';try{h=new URL(u).hostname}catch(e){}return 'https://www.google.com/s2/favicons?domain='+h+'&sz=128'}
@@ -334,10 +345,22 @@ function upd(){A.onplay=A.onpause=upd;const p=$('mpp');if(p)p.textContent=A.paus
 function vPlay(u,t){A.pause();win('lecteur',esc(t),`<video src="${u}" controls autoplay style="width:100%;border-radius:1em;background:#000;margin-top:1em"></video><div class="sub" style="margin-top:.8em">Format conseillé : MP4.</div>`)}
 // store
 let sk='Tout';
-function storeView(){const cats=['Tout','Vidéo','Musique','Social','Jeux','Outils'];const L=STORE.filter(s=>sk==='Tout'||s.k===sk);
+let sApp=null;const SN={youtube:4.6,kick:4.4,tiktok:4.3,twitch:4.5,spotify:4.7,soundcloud:4.2,discord:4.6,insta:4.3,x:3.9,reddit:4.2,wiki:4.8,maps:4.6,traduc:4.6,meteo:4.3,github:4.7,krunker:4.3,slither:4,chess:4.9,geo:4.5,crazy:4.3,netflix:4.5,disney:4.4,whatsapp:4.6,snapchat:4.2,pinterest:4.4,deezer:4.1,chatgpt:4.8,gmail:4.6,drive:4.6,skribbl:4.4,gartic:4.5};
+function storeView(){if(sApp)return appPage(sApp);const cats=['Tout','Vidéo','Musique','Social','Jeux','Outils'];const L=STORE.filter(s=>sk==='Tout'||s.k===sk);
  win('store','Flux Store',`<div style="display:flex;gap:.4em;overflow:auto;margin-bottom:.6em">${cats.map(c=>`<button class="btn ${c===sk?'':'g'}" style="padding:.45em .9em" onclick="sk='${c}';storeView()">${c}</button>`).join('')}</div>`+
- L.map(s=>{const on=S.installed.includes(s.id);return `<div class="row">${icon(s).replace('class="ic"','class="ic" style="font-size:1.1em;width:2.8em;height:2.8em;background:'+s.c+'"')}<div style="flex:1">${s.n}<div class="sub">${s.k}</div></div><button class="btn ${on?'g':''}" onclick="inst('${s.id}')">${on?'Retirer':'Installer'}</button></div>`}).join('')+
+ (sk==='Tout'?(()=>{const f=STORE[Math.floor(Date.now()/86400000)%STORE.length];return `<div onclick="sApp='${f.id}';storeView()" style="border-radius:1.2em;padding:1.2em;margin-bottom:.8em;background:linear-gradient(135deg,#7b2cff,#ff3d6e);cursor:pointer"><div class="sub" style="opacity:.85">L'appli du jour</div><div style="font-size:1.5em;font-weight:800">${esc(f.n)}</div><div style="font-size:.85em">${f.k} • ★ ${(SN[f.id]||4.3).toFixed(1)}</div></div>`})():'')+
+ L.map(s=>{const on=S.installed.includes(s.id);return `<div class="row" onclick="if(event.target.tagName!=='BUTTON'){sApp='${s.id}';storeView()}">${icon(s).replace('class="ic"','class="ic" style="font-size:1.1em;width:2.8em;height:2.8em;background:'+s.c+'"')}<div style="flex:1">${s.n}<div class="sub">${s.k}</div></div><button class="btn ${on?'g':''}" onclick="inst('${s.id}')">${on?'Retirer':'Installer'}</button></div>`}).join('')+
  `<div class="tile" style="margin-top:1em"><div class="sub">Ajouter n'importe quel site comme appli</div><input class="f" id="sn" placeholder="Nom" style="margin-top:.5em"><input class="f" id="su" placeholder="Adresse (ex : exemple.com)" style="margin-top:.5em"><button class="btn" style="margin-top:.6em" onclick="custom()">Créer l'appli</button></div>`)}
+function appPage(id){const s=STORE.find(x=>x.id===id);if(!s){sApp=null;return storeView()}const on=S.installed.includes(id);
+ win('store','',`<div style="cursor:pointer;opacity:.7;margin-bottom:.6em" onclick="sApp=null;storeView()">‹ Flux Store</div>
+  <div style="display:flex;gap:1em;align-items:center">${icon(s).replace('class="ic"','class="ic" style="width:5.2em;height:5.2em;font-size:2em;background:'+s.c+'"')}<div><div style="font-size:1.4em;font-weight:800">${esc(s.n)}</div><div class="sub">${s.k}</div>
+  ${on?`<button class="btn" style="margin-top:.5em" onclick="web('${s.u}')">Ouvrir</button>`:`<button class="btn" id="sib" style="margin-top:.5em" onclick="sInst('${id}')">Installer</button>`}
+  <div id="spb" style="display:none;height:.35em;border-radius:1em;background:rgba(128,128,128,.3);margin-top:.5em;width:9em;overflow:hidden"><div style="height:100%;width:0;background:#7b2cff;transition:width .15s"></div></div></div></div>
+  <div style="display:flex;justify-content:space-around;margin:1.2em 0;text-align:center;font-size:.8em"><div><b style="font-size:1.3em">★ ${(SN[id]||4.3).toFixed(1)}</b><div class="sub">Note</div></div><div><b style="font-size:1.3em">Gratuit</b><div class="sub">Prix</div></div><div><b style="font-size:1.3em">3+</b><div class="sub">Âge</div></div></div>
+  <div class="tile" style="font-size:.85em;line-height:1.5">${esc(s.n)} s'ouvre sur ton téléphone Flux avec ton propre compte. Tout reste dans le jeu : rien ne touche ton vrai PC.</div>
+  ${on?`<div class="tile row" style="border:0;color:#e74c3c" onclick="inst('${id}');sApp='${id}'">Désinstaller</div>`:''}`)}
+function sInst(id){const b=$('sib'),pb=$('spb');b.disabled=true;b.textContent='Téléchargement…';pb.style.display='block';let p=0;
+ const t=setInterval(()=>{p+=9+Math.random()*15;pb.firstChild.style.width=Math.min(100,p)+'%';if(p>=100){clearInterval(t);S.installed.push(id);save();renderHome();toast('Installée sur l\'écran d\'accueil');appPage(id)}},110)}
 function inst(id){const i=S.installed.indexOf(id);if(i>=0){S.installed.splice(i,1);toast('Appli retirée')}else{S.installed.push(id);toast('Installée sur l\'écran d\'accueil')}save();renderHome();storeView()}
 function custom(){const n=$('sn').value.trim(),u=$('su').value.trim();if(!n||!u)return toast('Nom et adresse');S.custom=S.custom||[];const id='c'+Date.now();
  S.custom.push({id,n,u:/^https?:/i.test(u)?u:'https://'+u,i:n[0].toUpperCase(),c:'linear-gradient(135deg,#7b2cff,#ff3d6e)'});S.installed.push(id);save();renderHome();toast('Appli créée !');storeView()}
