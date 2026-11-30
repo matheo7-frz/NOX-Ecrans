@@ -60,6 +60,11 @@ html,body{height:100%;background:#0b0810;color:#fff;font-family:'Segoe UI',Arial
 .ctl .tt{margin-left:auto;font-size:20px;color:#ddd}
 #nextbox{position:absolute;right:40px;bottom:140px;background:rgba(20,13,28,.95);border:2px solid #b050ff;border-radius:10px;padding:18px 24px;font-size:22px;display:none}
 #nextbox .b{margin-top:12px;font-size:20px;padding:9px 20px}
+#ov .ctl .ib{font-size:30px;padding:14px 22px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid transparent}
+#ov .ctl .ib:hover,#ov .top .ib:hover{border-color:#b050ff;background:rgba(176,80,255,.35)}
+#ov .ctl .ib small{font-size:20px;margin-left:6px}
+#ov .top .ib{font-size:26px;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.12)}
+#seek{height:16px!important}
 #big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:110px;opacity:0;transition:opacity .4s;pointer-events:none}
 .empty{padding:120px 48px;font-size:26px;color:#9a8db0;line-height:1.6}
 </style></head><body>
@@ -72,12 +77,12 @@ html,body{height:100%;background:#0b0810;color:#fff;font-family:'Segoe UI',Arial
 <button class="ib" onclick="mNext()">⏭</button><div class="t" id="mtitle"></div><button class="ib" id="mshuf" onclick="shuf=!shuf;this.style.color=shuf?'#ff3d6e':'#fff'">🔀</button></div>
 <audio id="a"></audio>
 <div id="player"><video id="v"></video>
- <div id="ov"><div class="top"><button class="ib" onclick="closePlayer()">←</button><span id="ptitle"></span></div>
+ <div id="ov"><div class="top"><button class="ib" onclick="closePlayer()">← Quitter</button><span id="ptitle"></span></div>
   <div id="big">⏸</div>
   <div id="nextbox"><div id="nexttxt"></div><button class="b w" onclick="playNext()">▶ Épisode suivant</button></div>
   <div class="bot"><div id="seek"><div></div></div>
-   <div class="ctl"><button class="ib" onclick="togglePlay()" id="ppb">⏸</button><button class="ib" onclick="skip(-10)">↺</button><button class="ib" onclick="skip(10)">↻</button>
-   <button class="ib" id="nxb" onclick="playNext()">⏭</button><div class="tt" id="time"></div></div></div></div></div>
+   <div class="ctl"><button class="ib" id="pvb" onclick="playPrev()">⏮<small>Préc.</small></button><button class="ib" onclick="skip(-10)">⏪<small>-10 s</small></button><button class="ib" onclick="togglePlay()" id="ppb">⏸</button><button class="ib" onclick="skip(10)"><small>+10 s</small>⏩</button>
+   <button class="ib" id="nxb" onclick="playNext()"><small>Suiv.</small>⏭</button><button class="ib" onclick="closePlayer()">✕<small>Quitter</small></button><div class="tt" id="time"></div></div></div></div></div>
 <script>
 const DATA=%DATA%;
 const app=document.getElementById('app'),v=document.getElementById('v'),A=document.getElementById('a');
@@ -179,6 +184,7 @@ v.ontimeupdate=()=>{document.querySelector('#seek div').style.width=(v.duration?
  if(qi<queue.length-1&&v.duration&&v.duration-v.currentTime<25&&document.getElementById('nextbox').style.display!=='block'){
   document.getElementById('nextbox').style.display='block';document.getElementById('nexttxt').textContent='À suivre : '+queue[qi+1].t}};
 v.onplay=v.onpause=()=>{document.getElementById('ppb').textContent=v.paused?'▶':'⏸';showOv()};
+function ovShown(){return document.getElementById('ov').classList.contains('show')}
 v.onended=()=>{saveNow(true);if(qi<queue.length-1){let n=5;const t=document.getElementById('nexttxt');t.textContent='Épisode suivant dans '+n+'…';
  document.getElementById('nextbox').style.display='block';showOv();nextT=setInterval(()=>{n--;t.textContent='Épisode suivant dans '+n+'…';if(n<=0){clearInterval(nextT);playNext()}},1000)}else closePlayer()};
 v.onerror=()=>{document.getElementById('ptitle').textContent='⚠ Format non lu : '+(queue[qi]||{}).t+' (essaie MP4 ou WEBM)';showOv()};
@@ -186,10 +192,17 @@ document.getElementById('seek').addEventListener('click',e=>{const r=e.currentTa
 // ---------- télécommande (appelée par le mod) ----------
 function playerOpen(){return document.getElementById('player').style.display==='block'}
 window.noxRemote=function(act,x,y){
- if(act==='primary'){if(playerOpen()){togglePlay();return}
+ if(act==='primary'){if(playerOpen()){
+   const el=document.elementFromPoint(x,y);const sk=el&&el.closest('#seek');const b=el&&el.closest('button');
+   if(ovShown()&&sk){const r=sk.getBoundingClientRect();if(v.duration)v.currentTime=Math.max(0,Math.min(1,(x-r.left)/r.width))*v.duration;showOv();return}
+   if(ovShown()&&b){b.click();showOv();return}
+   togglePlay();return}
   const el=document.elementFromPoint(x,y);const c=el&&el.closest('[onclick],button');if(c)c.click();else if(el)el.click();return}
  if(act==='next'){if(playerOpen())playNext();else if(mi>=0)mNext();return}
  if(act==='prev'){if(playerOpen())playPrev();else if(mi>=0)mPrev();else go('');return}
+ if(act==='back10'){if(playerOpen())skip(-10);return}
+ if(act==='fwd10'){if(playerOpen())skip(10);return}
+ if(act==='pause'){if(playerOpen())togglePlay();else if(mi>=0)mToggle();return}
  if(act==='back'){if(playerOpen())closePlayer();else go('')}};
 document.addEventListener('keydown',e=>{if(!playerOpen())return;if(e.key===' '){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')skip(10);else if(e.key==='ArrowLeft')skip(-10);else if(e.key==='Escape')closePlayer();else if(e.key==='n')playNext()});
 // ---------- état pour le mod (coupe les sons du jeu pendant la lecture) ----------

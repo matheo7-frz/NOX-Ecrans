@@ -39,10 +39,17 @@ public class TvScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("§d▤ Séries"), b -> open("series"))
                 .bounds(cx + 53, y + 30, 97, 24).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Pause / Lecture"), b -> js(BrowserManager.JS_PAUSE))
-                .bounds(cx - 150, y + 60, 147, 20).build());
+        // Contrôles du film / de l'épisode
+        String[][] ctl = {{"⏮ Préc.", "prev"}, {"⏪ -10 s", "back10"}, {"⏯", "pause"}, {"+10 s ⏩", "fwd10"}, {"Suiv. ⏭", "next"}};
+        for (int i = 0; i < ctl.length; i++) {
+            String act = ctl[i][1];
+            addRenderableWidget(Button.builder(Component.literal(ctl[i][0]), b -> BrowserManager.remote(master, null, null, act))
+                    .bounds(cx - 150 + i * 61, y + 60, 58, 20).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("§c✕ Quitter le film"), b -> BrowserManager.remote(master, null, null, "back"))
+                .bounds(cx - 150, y + 156, 147, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Plein écran"), b -> js(BrowserManager.JS_PLEIN_ECRAN))
-                .bounds(cx + 3, y + 60, 147, 20).build());
+                .bounds(cx + 3, y + 156, 147, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Volume -"),
                 b -> BrowserManager.setVolume(master, BrowserManager.getVolume(master) - 0.1f))
@@ -84,9 +91,10 @@ public class TvScreen extends Screen {
         g.drawCenteredString(font, "§l§5TÉLÉ NØX§r  §7— fait par math_0235", cx, y - 30, 0xFFFFFF);
         g.drawCenteredString(font, "§7Tes musiques, tes films et tes séries", cx, y - 16, 0xFFFFFF);
         g.drawCenteredString(font, "Volume : " + Math.round(BrowserManager.getVolume(master) * 100) + " %", cx, y + 90, 0xFFFFFF);
-        g.drawCenteredString(font, "§7Clic droit sur la télé = cliquer dessus • accroupi + clic droit = ce menu", cx, y + 160, 0xFFFFFF);
+        g.drawCenteredString(font, "§7Télécommande : clic droit = pause ou appuyer sur le bouton visé • clic gauche = épisode suivant", cx, y + 184, 0xFFFFFF);
+        g.drawCenteredString(font, "§7Accroupi + clic droit = ce menu • accroupi + clic gauche = mode cinéma", cx, y + 196, 0xFFFFFF);
         if (!MCEF.isInitialized()) {
-            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 174, 0xFFFFFF);
+            g.drawCenteredString(font, "§eLe navigateur MCEF se prépare... (1re fois : téléchargement)", cx, y + 210, 0xFFFFFF);
         }
     }
 
