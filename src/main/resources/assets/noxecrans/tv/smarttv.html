@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>NOX|paused</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#06040a;color:#fff;font-family:'Segoe UI',Arial,sans-serif}
+#bg{position:fixed;inset:0;background:radial-gradient(90% 70% at 15% 0%,#3b1466 0%,transparent 60%),radial-gradient(80% 60% at 100% 100%,#5a0f2e 0%,transparent 60%),#06040a;transition:background 1s}
+#top{position:fixed;top:0;left:0;right:0;height:96px;display:flex;align-items:center;padding:0 60px;gap:26px;z-index:5}
+#logo{font-size:44px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#ff3d6e,#b050ff);-webkit-background-clip:text;color:transparent}
+#logo small{font-size:20px;letter-spacing:6px;color:#cbb8e6;-webkit-text-fill-color:#cbb8e6;margin-left:10px}
+#clock{margin-left:auto;font-size:34px;font-weight:300}#date{font-size:18px;color:#bba8d6;text-align:right}
+#app{position:absolute;inset:96px 0 0;overflow-y:auto;padding:10px 0 60px}
+#app::-webkit-scrollbar{width:0}
+.hero{margin:6px 60px 0;height:300px;border-radius:24px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:36px 44px;cursor:pointer;
+ background:linear-gradient(110deg,rgba(176,80,255,.55),rgba(255,61,110,.35)),linear-gradient(0deg,#140b20,#2a1145);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.hero h1{font-size:58px;font-weight:900;line-height:1}.hero p{font-size:22px;color:#eadcff;margin-top:10px}
+.hero .big{position:absolute;right:50px;top:40px;font-size:160px;font-weight:900;opacity:.18;letter-spacing:8px}
+h3{font-size:26px;font-weight:800;margin:30px 60px 14px;color:#e9dcff}
+.rowa{display:flex;flex-wrap:wrap;gap:22px;padding:0 60px}
+.tile{width:230px;height:130px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+ position:relative;transition:transform .18s,box-shadow .18s;box-shadow:0 8px 24px rgba(0,0,0,.45);border:3px solid transparent}
+.tile img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff;padding:6px}
+.tile span{font-size:19px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.tile:hover,.tile.f{transform:scale(1.08);border-color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 4px rgba(176,80,255,.6);z-index:2}
+.tile .x{position:absolute;top:6px;right:10px;font-size:16px;opacity:.75}
+.mini{display:flex;gap:16px;padding:0 60px;overflow-x:auto}.mini::-webkit-scrollbar{height:0}
+.mc{flex:0 0 250px;height:140px;border-radius:12px;display:flex;align-items:flex-end;padding:12px;font-size:18px;font-weight:700;cursor:pointer;border:3px solid transparent;transition:transform .18s}
+.mc:hover,.mc.f{transform:scale(1.06);border-color:#fff}
+#store{position:fixed;inset:0;background:rgba(6,4,10,.96);z-index:20;display:none;padding:110px 60px 40px;overflow-y:auto}
+#store h2{font-size:44px;font-weight:900;margin-bottom:8px}#store .sub{font-size:20px;color:#bba8d6;margin-bottom:26px}
+.st{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:14px;background:#140d1c;margin-bottom:12px;font-size:22px;cursor:pointer;border:3px solid transparent}
+.st:hover,.st.f{border-color:#b050ff}.st img{width:48px;height:48px;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
+.st .k{font-size:16px;color:#9a8db0}.st button{margin-left:auto;font-size:18px;font-weight:700;padding:10px 22px;border-radius:30px;border:0;cursor:pointer;background:#b050ff;color:#fff}
+.st button.on{background:#3a2a4c}
+#hint{position:fixed;bottom:16px;left:60px;font-size:16px;color:#8d7ea6;z-index:6}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:rgba(20,13,28,.95);border:2px solid #b050ff;padding:14px 26px;border-radius:30px;font-size:22px;opacity:0;transition:opacity .3s;z-index:30}
+#vol{position:fixed;right:60px;top:110px;z-index:30;background:rgba(20,13,28,.92);border:2px solid #b050ff;border-radius:14px;padding:16px 22px;font-size:24px;font-weight:700;opacity:0;transition:opacity .3s;min-width:260px}
+#vol .vb{height:10px;border-radius:5px;background:#3a2350;margin-top:10px;overflow:hidden}#vol .vb div{height:100%;background:linear-gradient(90deg,#ff3d6e,#b050ff)}
+</style></head><body>
+<div id="bg"></div>
+<div id="top"><div id="logo">NØX<small>TV</small></div><div><div id="clock">--:--</div><div id="date"></div></div></div>
+<div id="app"></div>
+<div id="store"></div>
+<div id="hint">Télécommande : vise une appli + clic droit • ←/→/↑/↓ pour choisir, K pour ouvrir • Retour arrière = accueil</div>
+<div id="toast"></div><div id="vol">Volume<div class="vb"><div></div></div></div>
+<script>
+const DATA=%DATA%;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fav(u){let h='';try{h=new URL(u).hostname}catch(e){}return 'https://www.google.com/s2/favicons?domain='+h+'&sz=128'}
+// Applis de la télé (sites officiels ; elles s'ouvrent en grand sur l'écran)
+const APPS=[
+ {id:'netflix',n:'Netflix',u:'https://www.netflix.com',c:'#141414',k:'Films & séries'},
+ {id:'hbomax',n:'HBO Max',u:'https://www.hbomax.com',c:'#1a0a5e',k:'Films & séries'},
+ {id:'disney',n:'Disney+',u:'https://www.disneyplus.com',c:'#0b1a4a',k:'Films & séries'},
+ {id:'prime',n:'Prime Video',u:'https://www.primevideo.com',c:'#0f3b57',k:'Films & séries'},
+ {id:'appletv',n:'Apple TV+',u:'https://tv.apple.com',c:'#222',k:'Films & séries'},
+ {id:'canal',n:'Canal+',u:'https://www.canalplus.com',c:'#111',k:'Films & séries'},
+ {id:'crunchyroll',n:'Crunchyroll',u:'https://www.crunchyroll.com',c:'#7a3500',k:'Animés'},
+ {id:'adn',n:'ADN',u:'https://animationdigitalnetwork.com',c:'#0c2f5a',k:'Animés'},
+ {id:'pluto',n:'Pluto TV',u:'https://pluto.tv',c:'#2b1a4a',k:'Gratuit'},
+ {id:'arte',n:'Arte',u:'https://www.arte.tv/fr',c:'#5a2a00',k:'Gratuit'},
+ {id:'auvio',n:'RTBF Auvio',u:'https://auvio.rtbf.be',c:'#003a5c',k:'Gratuit'},
+ {id:'francetv',n:'france.tv',u:'https://www.france.tv',c:'#0a2a66',k:'Gratuit'},
+ {id:'youtube',n:'YouTube',u:'https://www.youtube.com/tv',c:'#5a0000',k:'Vidéo'},
+ {id:'twitch',n:'Twitch',u:'https://www.twitch.tv',c:'#3a1a6a',k:'Vidéo'},
+ {id:'kick',n:'Kick',u:'https://kick.com',c:'#0d3a12',k:'Vidéo'},
+ {id:'spotify',n:'Spotify',u:'https://open.spotify.com',c:'#0b3d1e',k:'Musique'},
+ {id:'deezer',n:'Deezer',u:'https://www.deezer.com',c:'#2a1240',k:'Musique'},
+ {id:'soundcloud',n:'SoundCloud',u:'https://soundcloud.com',c:'#5a2300',k:'Musique'},
+ {id:'poki',n:'Poki',u:'https://poki.com/fr',c:'#0a3a5a',k:'Jeux'}
+];
+let ins=null;try{ins=JSON.parse(localStorage.getItem('noxtv_apps'))}catch(e){}
+if(!Array.isArray(ins))ins=['netflix','hbomax','disney','prime','youtube','twitch','spotify','crunchyroll'];
+function saveIns(){try{localStorage.setItem('noxtv_apps',JSON.stringify(ins))}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)}
+function openApp(id){const a=APPS.find(x=>x.id===id);if(!a)return;toast('Ouverture de '+a.n+'…');setTimeout(()=>location.href=a.u,250)}
+function mine(r){location.href='tv.html'+(r?'#'+r:'')}
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function render(){const vids=[];DATA.films.forEach(f=>vids.push({t:f.t,r:'films'}));DATA.series.forEach((s,i)=>vids.push({t:s.n,r:'series/'+i}));
+ let h=`<div class="hero nav" onclick="mine('')"><div class="big">NØX</div><div><h1>Mes films &amp; séries</h1><p>${DATA.films.length} film(s) • ${DATA.series.length} série(s) • ${DATA.musiques.length} musique(s) — tes fichiers du dossier noxecrans</p></div></div>`;
+ h+='<h3>Mes applis</h3><div class="rowa">'+
+  `<div class="tile nav" style="background:linear-gradient(135deg,#ff3d6e,#7b2cff)" onclick="mine('')"><b style="font-size:46px;font-weight:900">N</b><span>Mes films</span></div>`+
+  `<div class="tile nav" style="background:linear-gradient(135deg,#ff3d6e,#c0145a)" onclick="mine('musiques')"><b style="font-size:46px">♫</b><span>Mes musiques</span></div>`+
+  ins.map(id=>APPS.find(a=>a.id===id)).filter(Boolean).map(a=>`<div class="tile nav" style="background:${a.c}" onclick="openApp('${a.id}')"><img src="${fav(a.u)}" alt=""><span>${esc(a.n)}</span></div>`).join('')+
+  `<div class="tile nav" style="background:#1c1426;border:3px dashed #5a4370" onclick="store(true)"><b style="font-size:46px">+</b><span>Ajouter des applis</span></div></div>`;
+ if(vids.length)h+='<h3>Dans ton dossier</h3><div class="mini">'+vids.slice(0,20).map(v=>{const x=hue(v.t);return `<div class="mc nav" style="background:linear-gradient(135deg,hsl(${x},55%,30%),hsl(${(x+50)%360},60%,12%))" onclick="mine('${v.r}')">${esc(v.t)}</div>`}).join('')+'</div>';
+ $('app').innerHTML=h;fi=Math.min(fi,navs().length-1);focus()}
+function store(on){const s=$('store');if(!on){s.style.display='none';render();return}
+ s.style.display='block';s.innerHTML=`<h2>Ajouter des applis</h2><div class="sub">Comme sur une vraie télé connectée. Connecte-toi avec ton propre compte dans chaque appli.</div>`+
+  APPS.map(a=>{const on=ins.includes(a.id);return `<div class="st nav" onclick="tog('${a.id}')"><img src="${fav(a.u)}" alt=""><div>${esc(a.n)}<div class="k">${a.k}</div></div><button class="${on?'on':''}">${on?'Retirer':'Installer'}</button></div>`}).join('')+
+  `<div class="st nav" onclick="store(false)" style="justify-content:center">← Retour à l'accueil</div>`;fi=0;focus()}
+function tog(id){const i=ins.indexOf(id);if(i>=0){ins.splice(i,1);toast('Appli retirée')}else{ins.push(id);toast('Appli installée !')}saveIns();const keep=fi;store(true);fi=keep;focus()}
+// ---------- navigation à la télécommande ----------
+let fi=0;
+function navs(){return [...document.querySelectorAll($('store').style.display==='block'?'#store .nav':'#app .nav')]}
+function focus(){const n=navs();n.forEach((e,i)=>e.classList.toggle('f',i===fi));if(n[fi])n[fi].scrollIntoView({block:'nearest',inline:'nearest'})}
+function move(dx,dy){const n=navs();if(!n.length)return;const c=n[fi].getBoundingClientRect();let best=-1,bd=1e9;
+ n.forEach((e,i)=>{if(i===fi)return;const r=e.getBoundingClientRect();const vx=(r.left+r.width/2)-(c.left+c.width/2),vy=(r.top+r.height/2)-(c.top+c.height/2);
+  if(dx&&Math.sign(vx)!==dx||dy&&Math.sign(vy)!==dy)return;if(dx&&Math.abs(vy)>Math.abs(vx)*1.2&&Math.abs(vy)>30)return;if(dy&&Math.abs(vy)<10)return;
+  const d=Math.abs(vx)+Math.abs(vy)*(dx?3:1);if(d<bd){bd=d;best=i}});if(best>=0){fi=best;focus()}}
+window.noxRemote=function(act,x,y){
+ if(act==='primary'){const el=document.elementFromPoint(x,y);const c=el&&el.closest('.nav');if(c){const n=navs();fi=Math.max(0,n.indexOf(c));focus();c.click()}return}
+ if(act==='back10')return move(-1,0);if(act==='fwd10')return move(1,0);
+ if(act==='next')return move(0,-1);if(act==='prev')return move(0,1);
+ if(act==='pause'){const n=navs();if(n[fi])n[fi].click();return}
+ if(act==='back'){if($('store').style.display==='block')store(false);return}};
+document.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();move(k[0],k[1])}
+ else if(e.key==='Enter'){const n=navs();if(n[fi])n[fi].click()}else if(e.key==='Escape'||e.key==='Backspace')store(false)});
+let volT=0;function noxVol(p){const e=$('vol');e.firstChild.textContent='Volume '+p+' %';e.querySelector('.vb div').style.width=p+'%';e.style.opacity=1;clearTimeout(volT);volT=setTimeout(()=>e.style.opacity=0,1500)}
+const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('date').textContent=J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]}
+clock();setInterval(clock,10000);render();
+</script></body></html>

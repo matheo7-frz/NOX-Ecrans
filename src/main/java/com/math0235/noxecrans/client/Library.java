@@ -153,6 +153,10 @@ public final class Library {
         t.start();
     }
 
+    public static String launcherUri() {
+        return LocalServer.base() + "pages/smarttv.html";
+    }
+
     public static String fluxUri() {
         return LocalServer.base() + "os/flux.html";
     }
@@ -258,6 +262,14 @@ public final class Library {
             Files.writeString(base().resolve("pages").resolve("tv.html"), html, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
         }
+        // Accueil « télé connectée » (Netflix, HBO Max, YouTube... + tes films)
+        try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/tv/smarttv.html")) {
+            if (in != null) {
+                String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());
+                Files.writeString(base().resolve("pages").resolve("smarttv.html"), html, StandardCharsets.UTF_8);
+            }
+        } catch (Exception ignored) {
+        }
         for (String page : new String[]{"index.html", "flux.html"}) {
             try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/os/" + page)) {
                 if (in == null) continue;
@@ -271,7 +283,7 @@ public final class Library {
 
     public static boolean isTvUrl(String url) {
         return url != null && (url.startsWith("file:") && url.contains("/noxecrans/pages/tv.html")
-                || url.startsWith("http://127.0.0.1:") && url.contains("/pages/tv.html"));
+                || url.startsWith("http://127.0.0.1:") && (url.contains("/pages/tv.html") || url.contains("/pages/smarttv.html")));
     }
 
     /** Copie les musiques du pack « NØX Musique » dans noxecrans/musiques (pour la télé). */

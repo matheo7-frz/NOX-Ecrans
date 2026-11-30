@@ -45,13 +45,26 @@ public final class LocalServer {
         new SecureRandom().nextBytes(b);
         token = HexFormat.of().formatHex(b);
         try {
-            ServerSocket ss = new ServerSocket();
-            ss.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            // Toujours le même port quand c'est possible : les applis installées, notes, etc. restent d'une partie à l'autre
+            ServerSocket ss = null;
+            for (int p = 48235; p < 48245 && ss == null; p++) {
+                try {
+                    ServerSocket t = new ServerSocket();
+                    t.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), p));
+                    ss = t;
+                } catch (Exception ignored) {
+                }
+            }
+            if (ss == null) {
+                ss = new ServerSocket();
+                ss.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            }
+            final ServerSocket fs = ss;
             port = ss.getLocalPort();
             Thread t = new Thread(() -> {
-                while (!ss.isClosed()) {
+                while (!fs.isClosed()) {
                     try {
-                        Socket s = ss.accept();
+                        Socket s = fs.accept();
                         POOL.submit(() -> handle(s));
                     } catch (Exception ignored) {
                     }

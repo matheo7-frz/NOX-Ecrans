@@ -180,6 +180,21 @@ public final class BrowserManager {
             runJs(e.browser, "window.noxRemote&&noxRemote('" + action + "'," + px + "," + py + ");");
             return true;
         }
+        if (action.equals("back")) {
+            // Sur Netflix, YouTube... : « Quitter » ramène à l'accueil de la télé
+            Library.generateAll();
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                    new com.math0235.noxecrans.SetUrlPayload(master, Library.launcherUri()));
+            return true;
+        }
+        if (action.equals("pause")) {
+            runJs(e.browser, "(function(){var v=document.querySelector('video');if(v){v.paused?v.play():v.pause();}})();");
+            return true;
+        }
+        if (action.equals("back10") || action.equals("fwd10")) {
+            runJs(e.browser, "(function(){var v=document.querySelector('video');if(v)v.currentTime+=" + (action.equals("back10") ? "-10" : "10") + ";})();");
+            return true;
+        }
         if (action.equals("next")) {
             runJs(e.browser, "(function(){var b=document.querySelector('.ytp-next-button');if(b){b.click();return;}"
                     + "var v=document.querySelector('video');if(v)v.currentTime+=10;})();");

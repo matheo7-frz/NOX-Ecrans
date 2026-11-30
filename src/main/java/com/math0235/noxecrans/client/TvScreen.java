@@ -69,7 +69,7 @@ public class TvScreen extends Screen {
 
     private void open(String page) {
         Library.generateAll();
-        String url = Library.pageUri(page);
+        String url = page.isEmpty() ? Library.launcherUri() : Library.pageUri(page);
         if (!url.isEmpty()) send(url);
     }
 
