@@ -122,7 +122,7 @@ canvas{display:block;margin:0 auto;background:#111;border-radius:1em;touch-actio
 
  <div id="lock" onclick="unlock()">
   <div class="date" id="ld"></div><div class="time" id="lt">12:00</div>
-  <div class="notif"><b>Flux OS</b>Bienvenue sur ton téléphone ! Tes films, séries et musiques sont dans les applis Vidéos et Musique.</div>
+  <div class="notif" id="lnotif"><b>Flux OS</b>Bienvenue sur ton téléphone ! Tes films, séries et musiques sont dans les applis Vidéos et Musique.</div>
   <div class="fp">◉</div>
   <div class="hint">⌃ Touche pour déverrouiller</div>
  </div>
@@ -169,7 +169,11 @@ const APPS={
  snake:{n:'Snake',i:'🐍',c:'linear-gradient(135deg,#3dff8a,#0c9a44)'},
  morpion:{n:'Morpion',i:'✕',c:'linear-gradient(135deg,#ff8a3d,#d44a00)'},
  reglages:{n:'Réglages',i:'⚙',c:'linear-gradient(135deg,#8e8e99,#55555f)'},
- tele:{n:'Télé NØX',i:'N',c:'linear-gradient(135deg,#1a0f22,#000);color:#ff3d6e'}
+ tele:{n:'Télé NØX',i:'N',c:'linear-gradient(135deg,#1a0f22,#000);color:#ff3d6e'},
+ photo:{n:'Appareil photo',i:'◉',c:'linear-gradient(135deg,#3a3a44,#111)'},
+ galerie:{n:'Galerie',i:'▦',c:'linear-gradient(135deg,#ffd24d,#ff6a3d)'},
+ monde:{n:'Monde',i:'☀',c:'linear-gradient(135deg,#4dc3ff,#1a6bd6)'},
+ gps:{n:'GPS',i:'➤',c:'linear-gradient(135deg,#3dff8a,#0a7a5a)'}
 };
 const STORE=[
  {id:'youtube',n:'YouTube',u:'https://m.youtube.com',i:'▶',c:'#ff0000',k:'Vidéo'},
@@ -196,14 +200,23 @@ const STORE=[
 function icon(a){return `<div class="ic" style="background:${a.c}">${a.i}</div>`}
 function appHtml(id){if(APPS[id])return `<div class="app" onclick="open1('${id}')">${icon(APPS[id])}<span>${APPS[id].n}</span></div>`;
  const s=STORE.find(x=>x.id===id)||(S.custom||[]).find(x=>x.id===id);if(!s)return'';return `<div class="app" onclick="web('${esc(s.u)}')">${icon(s)}<span>${esc(s.n)}</span></div>`}
-function renderHome(){const g=['messages','contacts','musique','videos','tele','store','calc','horloge','calendrier','notes','lampe','snake','morpion','reglages'].concat(S.installed);
- $('grid').innerHTML=g.map(appHtml).join('');$('dock').innerHTML=['telephone','messages','web','musique'].map(appHtml).join('')}
+function renderHome(){const g=['photo','galerie','monde','gps','messages','contacts','musique','videos','tele','store','calc','horloge','calendrier','notes','lampe','snake','morpion','reglages'].concat(S.installed);
+ $('grid').innerHTML=g.map(appHtml).join('');$('dock').innerHTML=['telephone','messages','photo','web'].map(appHtml).join('')}
 // ---------- horloge / verrou ----------
 const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-function tick(){const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function tick(){const d=new Date(),t=G.h!==undefined?String(G.h).padStart(2,'0')+':'+String(G.m).padStart(2,'0'):String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  $('sbt').textContent=t;$('lt').textContent=t;$('wt').textContent=t;const ds=J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()];$('ld').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);$('wd').textContent=ds;
  const b=Math.max(12,87-Math.floor((Date.now()-T0)/90000));$('batp').textContent=b+'%';$('bati').style.width=b+'%'}
 const T0=Date.now();
+// ---------- lien avec le jeu ----------
+let G={joueurs:[],chat:[],photos:[]};
+const MET={soleil:'☀',nuit:'☾',pluie:'☂',neige:'❄',orage:'⚡'};
+function noxGame(d){G=d;tick();
+ $('wm').textContent=(d.biome||'')+(d.jour?' • Jour '+d.jour:'');document.querySelector('.widget .wr div').textContent=MET[d.meteo]||'☀';
+ const last=(d.chat||[]).slice(-1)[0];if(last)$('lnotif').innerHTML='<b>Chat'+(d.serveur?' • '+esc(d.serveur):'')+'</b>'+esc(last);
+ if(cur==='monde')mondeUpd();if(cur==='gps')gpsUpd();if(cur==='srv'||cur==='pm')chatUpd();
+ if(cur==='galerie'&&(d.photos||[]).join()!==galKey)OPEN.galerie()}
+let cmdN=0;function cmd(...a){cmdN++;document.title='NOXCMD|'+cmdN+'|'+a.join('|');setTimeout(()=>document.title='Flux OS',400)}
 function unlock(){$('lock').classList.add('off')}
 function lockNow(){cc(false);closeAll();$('lock').classList.remove('off')}
 // ---------- fenêtres ----------
@@ -222,7 +235,9 @@ const OPEN={
   <div style="margin-top:1em">${r?'<div class="sub">Récents</div>'+r:''}</div>`)},
  contacts(){win('contacts','Contacts',`<div style="display:flex;gap:.5em;margin-bottom:.6em"><input class="f" id="cn" placeholder="Nom"><input class="f" id="cp" placeholder="Numéro"><button class="btn" onclick="addC()">+</button></div>`+
   S.contacts.map((c,i)=>`<div class="row"><div class="av" style="background:${c.c}">${esc(c.n[0])}</div><div style="flex:1">${esc(c.n)}<div class="sub">${esc(c.p)}</div></div><span onclick="call('${esc(c.p)}','${esc(c.n)}')">✆</span><span onclick="chat(${i})" style="margin-left:.6em">💬</span></div>`).join(''))},
- messages(){win('messages','Messages',S.contacts.map((c,i)=>{const m=(S.msgs[c.n]||[]).slice(-1)[0];return `<div class="row" onclick="chat(${i})"><div class="av" style="background:${c.c}">${esc(c.n[0])}</div><div style="flex:1;min-width:0">${esc(c.n)}<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m?esc(m.t):'Nouvelle conversation'}</div></div></div>`}).join(''))},
+ messages(){win('messages','Messages',`<div class="row" onclick="srv()"><div class="av" style="background:#7b2cff">#</div><div style="flex:1">Chat du serveur<div class="sub">${esc(G.serveur||'Solo')} • tout le monde voit</div></div></div>`+
+  (G.joueurs||[]).map(n=>`<div class="row" onclick="pm('${esc(n)}')"><div class="av" style="background:#2ecc71">${esc(n[0])}</div><div style="flex:1">${esc(n)}<div class="sub">● En ligne • message privé</div></div></div>`).join('')+
+  '<div class="sub" style="margin:.8em 0 .2em">Contacts</div>'+S.contacts.map((c,i)=>{const m=(S.msgs[c.n]||[]).slice(-1)[0];return `<div class="row" onclick="chat(${i})"><div class="av" style="background:${c.c}">${esc(c.n[0])}</div><div style="flex:1;min-width:0">${esc(c.n)}<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m?esc(m.t):'Nouvelle conversation'}</div></div></div>`}).join(''))},
  musique(){const L=DATA.musiques||[];win('musique','Musique',L.length?L.map((m,i)=>`<div class="row" onclick="mPlay(${i})"><div class="av" style="background:linear-gradient(135deg,#ff3d6e,#7b2cff)">♫</div><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.t)}</div></div>`).join(''):'<div class="tile">Mets tes musiques dans le dossier <b>noxecrans/musiques</b> du jeu.</div>');
   const w=$('w-musique');const b=document.createElement('div');b.className='mbar';b.innerHTML=`<span class="b" onclick="mStep(-1)">⏮</span><span class="b" id="mpp" onclick="mToggle()">▶</span><span class="b" onclick="mStep(1)">⏭</span><div class="t" id="mt">${mi>=0?esc(L[mi].t):'Aucune musique'}</div>`;w.appendChild(b);upd()},
  videos(){const F=DATA.films||[],SE=DATA.series||[];let h='';
@@ -246,11 +261,50 @@ const OPEN={
  snake(){win('snake','Snake',`<div style="text-align:center;margin-bottom:.5em" id="ssc">Score : 0</div><canvas id="sc" width="300" height="300" style="width:92%"></canvas>
   <div class="ctr" style="margin-top:.8em"><button class="btn g" onclick="sd(-1,0)">◀</button><button class="btn g" onclick="sd(0,-1)">▲</button><button class="btn g" onclick="sd(0,1)">▼</button><button class="btn g" onclick="sd(1,0)">▶</button></div>`);snakeStart()},
  morpion(){tt=Array(9).fill('');win('morpion','Morpion',`<div style="text-align:center" id="tts">À toi (X) !</div><div class="ttt">${tt.map((_,i)=>`<div id="t${i}" onclick="tp(${i})"></div>`).join('')}</div><div class="ctr"><button class="btn" onclick="OPEN.morpion()">Rejouer</button></div>`)},
+ photo(){win('photo','',`<div style="position:absolute;inset:2.1em 0 0;background:radial-gradient(circle at 50% 40%,#2a2a33,#000);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4.5em">
+   <div style="position:absolute;top:30%;left:12%;right:12%;bottom:38%;border:2px solid rgba(255,255,255,.35);border-radius:1em"></div>
+   <div style="opacity:.75;font-size:.85em;text-align:center;padding:0 2em;margin-bottom:1.5em">Le téléphone se range, la photo du jeu est prise,<br>puis tu la retrouves dans la Galerie.</div>
+   <div onclick="cmd('photo')" style="width:4.6em;height:4.6em;border-radius:50%;border:.3em solid #fff;padding:.25em;cursor:pointer"><div style="width:100%;height:100%;border-radius:50%;background:#fff"></div></div></div>`)},
+ galerie(){const L=G.photos||[];galKey=L.join();win('galerie','Galerie',L.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.25em">${L.map(n=>`<img src="../photos/${encodeURIComponent(n)}" onclick="voir('${n}')" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:.3em;cursor:pointer">`).join('')}</div>`:'<div class="tile">Pas encore de photo. Ouvre l\'Appareil photo !</div>')},
+ monde(){win('monde','Monde',`<div class="big" id="mo-h" style="margin:.4em 0 0">--:--</div><div style="text-align:center;opacity:.7" id="mo-j"></div>
+  <div style="text-align:center;font-size:4em;margin:.2em 0" id="mo-w">☀</div><div style="text-align:center;font-size:1.1em" id="mo-wt"></div>
+  <div class="tile"><div class="sub">Endroit</div><div id="mo-b" style="font-size:1.1em;margin-top:.2em"></div></div>
+  <div class="tile"><div class="sub">Vie</div><div style="height:.6em;border-radius:1em;background:rgba(128,128,128,.3);margin:.4em 0"><div id="mo-v" style="height:100%;border-radius:1em;background:#ff3d6e;width:0"></div></div>
+  <div class="sub">Faim</div><div style="height:.6em;border-radius:1em;background:rgba(128,128,128,.3);margin:.4em 0"><div id="mo-f" style="height:100%;border-radius:1em;background:#ffb03d;width:0"></div></div>
+  <div class="sub" id="mo-x"></div></div><div class="tile"><div class="sub">Serveur</div><div id="mo-s"></div></div>`);mondeUpd()},
+ gps(){S.wp=S.wp||[];win('gps','GPS',`<div style="position:relative;width:11em;height:11em;margin:.5em auto;border-radius:50%;background:radial-gradient(circle,#123,#061218);border:2px solid #3dff8a">
+   <div id="gp-r" style="position:absolute;inset:0;transition:transform .3s">${['N','E','S','O'].map((c,i)=>`<b style="position:absolute;left:50%;top:50%;transform:rotate(${i*90}deg) translateY(-4.6em) rotate(${-i*90}deg);margin:-.6em 0 0 -.4em;color:${c==='N'?'#ff3d6e':'#9fb'}">${c}</b>`).join('')}</div>
+   <div style="position:absolute;left:50%;top:50%;margin:-1.2em 0 0 -.6em;font-size:1.6em;color:#fff">▲</div></div>
+  <div class="big" id="gp-c" style="font-size:1.6em;margin:.3em 0">X — Y — Z</div>
+  <div style="display:flex;gap:.5em"><input class="f" id="wpn" placeholder="Nom du lieu (ex : Maison)"><button class="btn" onclick="addWp()">Marquer ici</button></div>
+  <div id="gp-l" style="margin-top:.6em"></div>`);gpsUpd()},
  reglages(){win('reglages','Réglages',`<div class="tile"><div class="sub" style="margin-bottom:.6em">Fond d'écran</div><div class="walls">${[0,1,2,3,4].map(i=>`<div class="w${i} ${S.wall===i?'on':''}" onclick="setWall(${i})"></div>`).join('')}</div></div>
   <div class="tile row" style="border:0" onclick="S.light=!S.light;save();OPEN.reglages()">Applis en mode clair<div class="sw ${S.light?'on':''}"></div></div>
   <div class="tile row" style="border:0" onclick="if(confirm2())reset()">Réinitialiser le téléphone</div>
   <div class="tile"><b>Flux OS 1.0</b><div class="sub" style="margin-top:.3em">Téléphone NØX • fait par math_0235<br>Système isolé : il ne touche pas aux fichiers de ton PC.</div></div>`)}
 };
+// galerie
+let galKey='';
+function voir(n){win('voir','',`<div style="position:absolute;inset:2.1em 0 0;background:#000;display:flex;flex-direction:column;justify-content:center"><img src="../photos/${encodeURIComponent(n)}" style="width:100%">
+ <div class="ctr" style="position:absolute;bottom:3em;left:0;right:0"><button class="btn g" onclick="OPEN.galerie()">‹ Galerie</button><button class="btn" style="background:#e74c3c" onclick="cmd('del','${n}');G.photos=(G.photos||[]).filter(x=>x!=='${n}');OPEN.galerie()">Supprimer</button></div></div>`)}
+// monde
+function mondeUpd(){if(!$('mo-h'))return;$('mo-h').textContent=G.h!==undefined?String(G.h).padStart(2,'0')+':'+String(G.m).padStart(2,'0'):'--:--';$('mo-j').textContent=G.jour?'Jour '+G.jour:'';
+ $('mo-w').textContent=MET[G.meteo]||'☀';$('mo-wt').textContent={soleil:'Grand soleil',nuit:'Nuit claire',pluie:'Pluie',neige:'Neige',orage:'Orage'}[G.meteo]||'';
+ $('mo-b').textContent=(G.biome||'?')+' • '+(G.dim||'');$('mo-v').style.width=(G.vieMax?100*G.vie/G.vieMax:0)+'%';$('mo-f').style.width=(G.faim||0)*5+'%';
+ $('mo-x').textContent='Niveau d\'expérience : '+(G.niveau||0);$('mo-s').textContent=(G.serveur||'Solo')+((G.joueurs||[]).length?' • '+G.joueurs.length+' autre(s) joueur(s)':'')}
+// gps
+function addWp(){if(G.x===undefined)return toast('Position inconnue');const n=($('wpn').value||'Lieu '+(S.wp.length+1)).trim();S.wp.push({n,x:G.x,y:G.y,z:G.z});save();$('wpn').value='';gpsUpd();toast('Lieu enregistré')}
+function gpsUpd(){if(!$('gp-c'))return;if(G.x===undefined){$('gp-c').textContent='Position…';return}
+ $('gp-c').textContent=G.x+' / '+G.y+' / '+G.z;const yaw=G.yaw||0;$('gp-r').style.transform='rotate('+(180-yaw)+'deg)';
+ $('gp-l').innerHTML=(S.wp||[]).map((w,i)=>{const dx=w.x-G.x,dz=w.z-G.z,dist=Math.round(Math.sqrt(dx*dx+dz*dz));const ty=Math.atan2(-dx,dz)*180/Math.PI;
+  return `<div class="row"><div class="av" style="background:#0a7a5a;transform:rotate(${ty-yaw}deg)">▲</div><div style="flex:1">${esc(w.n)}<div class="sub">${dist} blocs • ${w.x} / ${w.y} / ${w.z}</div></div><span style="opacity:.6;cursor:pointer" onclick="S.wp.splice(${i},1);save();gpsUpd()">✕</span></div>`}).join('')||'<div class="sub">Marque ta maison ou ta base pour toujours la retrouver.</div>'}
+// chat du serveur + messages privés aux vrais joueurs
+let pmTo='';
+function srv(){pmTo='';win('srv','Chat '+esc(G.serveur||''),`<div class="chat" id="ch"></div>`);addBar("cmd('chat',$('mi').value);$('mi').value=''");chatUpd()}
+function pm(n){pmTo=n;win('pm',esc(n),`<div class="chat" id="ch"></div>`);addBar("cmd('msg',pmTo,$('mi').value);$('mi').value=''");chatUpd()}
+function addBar(js){const b=document.createElement('div');b.className='cbar';b.innerHTML=`<input class="f" id="mi" placeholder="Message" onkeydown="if(event.key==='Enter'){${js.replace(/"/g,'&quot;')}}"><button class="btn" onclick="${js.replace(/"/g,'&quot;')}">➤</button>`;$('w-'+cur).appendChild(b)}
+function chatUpd(){const c=$('ch');if(!c)return;let L=G.chat||[];if(pmTo)L=L.filter(t=>t.includes(pmTo));
+ c.innerHTML=L.length?L.map(t=>`<div class="msg ${G.moi&&(t.startsWith('<'+G.moi+'>')||t.startsWith('You whisper')||t.startsWith('Vous chuchotez'))?'me':'it'}">${esc(t)}</div>`).join(''):'<div class="sub" style="text-align:center;margin-top:2em">Aucun message pour l\'instant.</div>';const b=$('bd-'+cur);if(b)b.scrollTop=1e9}
 // téléphone
 function dial(k){const n=$('num');if(n.textContent.length<16)n.textContent+=k}
 let callT=0;function call(p,n){if(!p)return toast('Tape un numéro');const c=S.contacts.find(x=>x.p===p);n=n||(c?c.n:p);$('icn').textContent=n;$('icav').textContent=n[0];$('incall').style.display='flex';let s=0;$('ict').textContent='Appel…';
@@ -320,4 +374,5 @@ let ty=null;document.addEventListener('mousedown',e=>{ty=e.clientY});document.ad
  if(ty<innerHeight*0.06&&dy>innerHeight*0.08&&$('lock').classList.contains('off'))cc(true);if(dy<-innerHeight*0.15&&!$('lock').classList.contains('off'))unlock();ty=null});
 $('sb').addEventListener('click',()=>{if($('lock').classList.contains('off'))cc(!$('cc').classList.contains('on'))});
 $('wall').className='wall w'+S.wall;renderHome();tick();setInterval(tick,5000);
+if(location.hash.length>1){const a=location.hash.slice(1);unlock();setTimeout(()=>open1(a),50)}
 </script></body></html>

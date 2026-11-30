@@ -56,7 +56,7 @@ public class NoxEcrans implements ModInitializer {
     private static BlockBehaviour.Properties meuble(SoundType s) {
         return BlockBehaviour.Properties.of().strength(1.0f).sound(s).noOcclusion();
     }
-    public static final Block TOUR_GAMER = new com.math0235.noxecrans.creature.TourBlock(meuble(SoundType.METAL).lightLevel(st -> 7), box(4.5, 0, 1, 11.5, 14, 15));
+    public static final Block TOUR_GAMER = new FurnitureBlock(meuble(SoundType.METAL).lightLevel(st -> 7), box(4, 0, 2, 12, 13, 14), -1);
     public static final Block FAUTEUIL_GAMING = new FurnitureBlock(meuble(SoundType.WOOL),
             net.minecraft.world.phys.shapes.Shapes.or(box(2, 0, 2, 14, 9, 14), box(2, 9, 12, 14, 16, 15)), 9 / 16f);
     public static final Block FAUTEUIL = new FurnitureBlock(meuble(SoundType.WOOL),
@@ -81,11 +81,10 @@ public class NoxEcrans implements ModInitializer {
     public static final Item TELECOMMANDE = new TelecommandeItem(new Item.Properties().stacksTo(1));
 
     public static BlockEntityType<ScreenBlockEntity> ECRAN_BE;
-    public static BlockEntityType<com.math0235.noxecrans.creature.TourBlockEntity> TOUR_BE;
 
     // ---------- Créatures et revolver (modèles 3D) ----------
-    public static EntityType<com.math0235.noxecrans.creature.NoxCreature> JAGUAR, TORTUE;
-    public static EntityType<com.math0235.noxecrans.creature.NoxFlyer> ROUGE_GORGE, COLIBRI;
+    public static EntityType<com.math0235.noxecrans.creature.Jaguar> JAGUAR;
+    public static EntityType<com.math0235.noxecrans.creature.Tortue> TORTUE;
     public static EntityType<com.math0235.noxecrans.creature.Etincelle> ETINCELLE;
     public static final Item REVOLVER = new com.math0235.noxecrans.creature.RevolverItem(new Item.Properties().stacksTo(1));
 
@@ -126,8 +125,6 @@ public class NoxEcrans implements ModInitializer {
                         .sized(0.4f, 0.1f).noSummon().clientTrackingRange(10).build("siege"));
 
         registerCreatures();
-        TOUR_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("tour_gamer"),
-                BlockEntityType.Builder.of(com.math0235.noxecrans.creature.TourBlockEntity::new, TOUR_GAMER).build(null));
 
         ECRAN_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("ecran"),
                 BlockEntityType.Builder.of(ScreenBlockEntity::new, ECRAN, TELE, TELE_OLED).build(null));
@@ -179,7 +176,8 @@ public class NoxEcrans implements ModInitializer {
             float w, float h, double hp, double speed, boolean flyer, int c1, int c2) {
         var attrs = net.minecraft.world.entity.Mob.createMobAttributes()
                 .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, hp)
-                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, speed);
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, speed)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 5.0);
         if (flyer) attrs.add(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED, speed * 2.2);
         final var a = attrs;
         EntityType<T> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, id(name),
@@ -206,10 +204,8 @@ public class NoxEcrans implements ModInitializer {
     }
 
     private static void registerCreatures() {
-        JAGUAR = creature("jaguar", com.math0235.noxecrans.creature.NoxCreature::new, 0.9f, 1.0f, 20, 0.3, false, 0xC9973A, 0x2B1D0E);
-        TORTUE = creature("tortue", com.math0235.noxecrans.creature.NoxCreature::new, 0.8f, 0.5f, 30, 0.08, false, 0x7A6A3A, 0xC8B070);
-        ROUGE_GORGE = creature("rouge_gorge", com.math0235.noxecrans.creature.NoxFlyer::new, 0.35f, 0.35f, 4, 0.2, true, 0xE8762C, 0x6B5B45);
-        COLIBRI = creature("colibri", com.math0235.noxecrans.creature.NoxFlyer::new, 0.4f, 0.3f, 6, 0.25, true, 0x2E8B57, 0xB0B8C0);
+        JAGUAR = creature("jaguar", com.math0235.noxecrans.creature.Jaguar::new, 0.9f, 1.0f, 24, 0.32, false, 0xC9973A, 0x2B1D0E);
+        TORTUE = creature("tortue", com.math0235.noxecrans.creature.Tortue::new, 0.8f, 0.5f, 30, 0.12, false, 0x7A6A3A, 0xC8B070);
         ETINCELLE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("etincelle"),
                 EntityType.Builder.<com.math0235.noxecrans.creature.Etincelle>of(com.math0235.noxecrans.creature.Etincelle::new, MobCategory.MISC)
                         .sized(0.25f, 0.25f).clientTrackingRange(8).updateInterval(10).build("etincelle"));
@@ -218,9 +214,5 @@ public class NoxEcrans implements ModInitializer {
 
         spawn(JAGUAR, 8, 1, 1, net.minecraft.world.level.biome.Biomes.JUNGLE, net.minecraft.world.level.biome.Biomes.SPARSE_JUNGLE, net.minecraft.world.level.biome.Biomes.BAMBOO_JUNGLE);
         spawn(TORTUE, 6, 1, 2, net.minecraft.world.level.biome.Biomes.BEACH, net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP, net.minecraft.world.level.biome.Biomes.SAVANNA);
-        spawn(ROUGE_GORGE, 10, 1, 3, net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.BIRCH_FOREST, net.minecraft.world.level.biome.Biomes.FLOWER_FOREST,
-                net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.MEADOW, net.minecraft.world.level.biome.Biomes.CHERRY_GROVE);
-        spawn(COLIBRI, 4, 1, 2, net.minecraft.world.level.biome.Biomes.FLOWER_FOREST, net.minecraft.world.level.biome.Biomes.JUNGLE, net.minecraft.world.level.biome.Biomes.MEADOW,
-                net.minecraft.world.level.biome.Biomes.CHERRY_GROVE, net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS);
     }
 }

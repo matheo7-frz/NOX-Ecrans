@@ -106,6 +106,18 @@ public final class Library {
         return out;
     }
 
+    /** Sous-titres à côté de la vidéo : MonFilm.srt, MonFilm.vtt, MonFilm.fr.srt... */
+    private static String subtitle(Path video) {
+        String name = video.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        String base = dot > 0 ? name.substring(0, dot) : name;
+        for (String ext : new String[]{".fr.srt", ".fr.vtt", ".srt", ".vtt", ".fre.srt", ".french.srt"}) {
+            Path st = video.resolveSibling(base + ext);
+            if (Files.isRegularFile(st)) return rel(st);
+        }
+        return null;
+    }
+
     /** Adresse relative depuis le dossier pages/ ou os/ (ex : ../films/Mon%20film.mp4). */
     private static String rel(Path f) {
         Path r = base().toAbsolutePath().normalize().relativize(f.toAbsolutePath().normalize());
@@ -157,7 +169,8 @@ public final class Library {
     /** Adresse de la télé ; route = "" (accueil), "films", "series", "musiques". */
     public static String pageUri(String route) {
         String r = route == null || route.equals("accueil") ? "" : route;
-        return base().resolve("pages").resolve("tv.html").toUri().toString() + "#" + r;
+        // Servie par le mini serveur local (127.0.0.1) : les sous-titres et les miniatures marchent
+        return LocalServer.base() + "pages/tv.html#" + r;
     }
 
     /** Recrée la télé façon Netflix avec tous tes fichiers. */
@@ -169,6 +182,8 @@ public final class Library {
             JsonObject o = new JsonObject();
             o.addProperty("t", cleanTitle(nice(f)));
             o.addProperty("u", rel(f));
+            String stf = subtitle(f);
+            if (stf != null) o.addProperty("st", stf);
             films.add(o);
         }
         data.add("films", films);
@@ -215,6 +230,8 @@ public final class Library {
                     JsonObject eo = new JsonObject();
                     eo.addProperty("t", title);
                     eo.addProperty("u", rel(e));
+                    String ste = subtitle(e);
+                    if (ste != null) eo.addProperty("st", ste);
                     ea.add(eo);
                 }
                 seo.add("e", ea);
@@ -253,7 +270,8 @@ public final class Library {
     }
 
     public static boolean isTvUrl(String url) {
-        return url != null && url.startsWith("file:") && url.contains("/noxecrans/pages/tv.html");
+        return url != null && (url.startsWith("file:") && url.contains("/noxecrans/pages/tv.html")
+                || url.startsWith("http://127.0.0.1:") && url.contains("/pages/tv.html"));
     }
 
     /** Copie les musiques du pack « NØX Musique » dans noxecrans/musiques (pour la télé). */

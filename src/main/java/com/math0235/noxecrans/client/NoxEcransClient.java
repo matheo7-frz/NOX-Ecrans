@@ -22,11 +22,8 @@ public class NoxEcransClient implements ClientModInitializer {
     public void onInitializeClient() {
         BlockEntityRenderers.register(NoxEcrans.ECRAN_BE, ScreenRenderer::new);
         // Modèles 3D : créatures, tour gamer, revolver
-        BlockEntityRenderers.register(NoxEcrans.TOUR_BE, TourRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.JAGUAR, ctx -> new CreatureRenderer<>(ctx, "jaguar", 0.6f));
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.TORTUE, ctx -> new CreatureRenderer<>(ctx, "tortue", 0.5f));
-        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.ROUGE_GORGE, ctx -> new CreatureRenderer<>(ctx, "rougegorge", 0.2f));
-        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.COLIBRI, ctx -> new CreatureRenderer<>(ctx, "colibri", 0.2f));
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.ETINCELLE,
                 net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(NoxEcrans.REVOLVER,
@@ -86,6 +83,15 @@ public class NoxEcransClient implements ClientModInitializer {
 
         // Touches de la télécommande (F4 pour les changer)
         TvKeys.init();
+
+        // Téléphone : touche O pour le sortir, + appareil photo / infos du monde
+        PhoneBridge.init();
+        KeyMapping tel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.noxecrans.telephone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.noxecrans"));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (tel.consumeClick()) if (mc.player != null) NoxEcrans.openPhone.run();
+            PhoneBridge.tick(mc);
+        });
 
         // Touche B : emotes
         KeyMapping emotes = KeyBindingHelper.registerKeyBinding(new KeyMapping(

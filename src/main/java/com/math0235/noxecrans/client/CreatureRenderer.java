@@ -1,6 +1,7 @@
 package com.math0235.noxecrans.client;
 
-import com.math0235.noxecrans.creature.NoxCreature;
+import com.math0235.noxecrans.creature.NoxAnimated;
+import net.minecraft.world.entity.LivingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -11,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /** Dessine une créature NØX avec son vrai modèle 3D animé. */
-public class CreatureRenderer<T extends NoxCreature> extends EntityRenderer<T> {
+public class CreatureRenderer<T extends LivingEntity> extends EntityRenderer<T> {
     private final String model;
 
     public CreatureRenderer(EntityRendererProvider.Context ctx, String model, float shadow) {
@@ -33,7 +34,7 @@ public class CreatureRenderer<T extends NoxCreature> extends EntityRenderer<T> {
             }
             if (e.isBaby()) ps.scale(0.5f, 0.5f, 0.5f);
             int overlay = OverlayTexture.pack(0, e.hurtTime > 0 || e.deathTime > 0 ? 3 : 10);
-            m.render(ps, buffers, light, overlay, e.animation(pt), (e.tickCount + pt) / 20f);
+            m.render(ps, buffers, light, overlay, e instanceof NoxAnimated a ? a.animation(pt) : "idle", (e.tickCount + pt) / 20f);
             ps.popPose();
         }
         super.render(e, yaw, pt, ps, buffers, light);

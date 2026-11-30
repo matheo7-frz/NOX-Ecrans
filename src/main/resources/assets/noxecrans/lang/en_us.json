@@ -6,7 +6,7 @@
   "key.noxecrans.cinema": "Cinema mode (fullscreen TV)",
   "key.categories.noxecrans": "NØX",
   "block.noxecrans.pc_portable": "Laptop (NØX OS)",
-  "block.noxecrans.tour_gamer": "Gaming Tower (3D)",
+  "block.noxecrans.tour_gamer": "Gaming Tower",
   "block.noxecrans.bureau": "Wooden Desk",
   "block.noxecrans.bureau_gaming": "Gaming Desk",
   "block.noxecrans.fauteuil_gaming": "Gaming Chair",
@@ -38,13 +38,10 @@
   "block.noxecrans.tele_oled": "NØX Vision OLED TV",
   "entity.noxecrans.jaguar": "Jaguar",
   "entity.noxecrans.tortue": "Tortoise",
-  "entity.noxecrans.rouge_gorge": "Robin",
-  "entity.noxecrans.colibri": "Robot Hummingbird",
   "entity.noxecrans.etincelle": "Spark",
   "item.noxecrans.jaguar_oeuf": "Jaguar Spawn Egg",
   "item.noxecrans.tortue_oeuf": "Tortoise Spawn Egg",
-  "item.noxecrans.rouge_gorge_oeuf": "Robin Spawn Egg",
-  "item.noxecrans.colibri_oeuf": "Robot Hummingbird Spawn Egg",
   "item.noxecrans.revolver": "Aether Revolver",
-  "item.noxecrans.maison_architecte": "Architect House (prefab)"
+  "item.noxecrans.maison_architecte": "Architect House (prefab)",
+  "key.noxecrans.telephone": "Take out phone"
 }

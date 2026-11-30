@@ -53,7 +53,10 @@ public final class BrowserManager {
     public static void setVolume(BlockPos pos, float v) {
         VOLUMES.put(pos.immutable(), Mth.clamp(v, 0f, 1f));
         Entry e = BROWSERS.get(pos);
-        if (e != null) e.lastVolume = -1f;
+        if (e != null) {
+            e.lastVolume = -1f;
+            if (Library.isTvUrl(e.url)) runJs(e.browser, "window.noxVol&&noxVol(" + Math.round(Mth.clamp(v, 0f, 1f) * 100) + ");");
+        }
     }
 
     public static void runJs(MCEFBrowser browser, String js) {
@@ -122,6 +125,12 @@ public final class BrowserManager {
             @Override
             public void onTitleChange(CefBrowser browser, String title) {
                 if (title != null && title.startsWith("NOX|")) PLAYING.put(browser, title.equals("NOX|playing"));
+                // Commandes du téléphone (seulement depuis nos propres pages, jamais depuis un site web)
+                if (title != null && title.startsWith("NOXCMD|") && browser.getURL() != null
+                        && browser.getURL().startsWith(LocalServer.base())) {
+                    String t = title;
+                    net.minecraft.client.Minecraft.getInstance().execute(() -> PhoneBridge.command(t));
+                }
             }
         });
     }

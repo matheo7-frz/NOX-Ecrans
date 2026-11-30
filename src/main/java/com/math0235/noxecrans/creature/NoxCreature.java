@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /** Animal NØX qui marche (jaguar, tortue, rouge-gorge). */
-public class NoxCreature extends PathfinderMob {
+public class NoxCreature extends PathfinderMob implements NoxAnimated {
     public NoxCreature(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }

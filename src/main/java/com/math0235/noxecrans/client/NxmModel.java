@@ -27,13 +27,14 @@ public final class NxmModel {
     private final Map<String, Anim> anims = new HashMap<>();
     private String firstAnim;
 
-    private record Anim(float fps, int frames, short[] pos) { }
+    private record Anim(float fps, int frames, short[] pos, byte[] nor) { }
 
     private final float q;
 
     private NxmModel(DataInputStream in) throws Exception {
         byte[] magic = new byte[4];
         in.readFully(magic);
+        boolean v2 = magic[3] == '2';
         int np = in.readInt();
         textures = new ResourceLocation[np];
         tris = new int[np][];
@@ -55,7 +56,12 @@ public final class NxmModel {
             int frames = in.readInt();
             short[] pos = new short[frames * v * 3];
             for (int i = 0; i < pos.length; i++) pos[i] = in.readShort();
-            anims.put(name, new Anim(fps, frames, pos));
+            byte[] nor = null;
+            if (v2) {
+                nor = new byte[frames * v * 3];
+                in.readFully(nor);
+            }
+            anims.put(name, new Anim(fps, frames, pos, nor));
             if (firstAnim == null) firstAnim = name;
         }
     }
@@ -102,6 +108,7 @@ public final class NxmModel {
         Matrix3f nm = ps.last().normal();
         Vector3f n = new Vector3f();
         float[] x = new float[9];
+        byte[] nr = a.nor;
         for (int part = 0; part < tris.length; part++) {
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(textures[part]));
             int[] t = tris[part];
@@ -114,12 +121,20 @@ public final class NxmModel {
                 }
                 float ax = x[3] - x[0], ay = x[4] - x[1], az = x[5] - x[2];
                 float bx = x[6] - x[0], by = x[7] - x[1], bz = x[8] - x[2];
-                n.set(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx);
-                if (n.lengthSquared() < 1e-20f) n.set(0, 1, 0); else n.normalize();
-                n.mul(nm);
+                float fx = ay * bz - az * by, fy = az * bx - ax * bz, fz = ax * by - ay * bx;
                 for (int c = 0; c < 4; c++) {
                     int cc = Math.min(c, 2);
                     int vi = t[i + cc];
+                    if (nr != null) {
+                        int id = vi * 3;
+                        n.set(nr[o0 + id] + (nr[o1 + id] - nr[o0 + id]) * k,
+                                nr[o0 + id + 1] + (nr[o1 + id + 1] - nr[o0 + id + 1]) * k,
+                                nr[o0 + id + 2] + (nr[o1 + id + 2] - nr[o0 + id + 2]) * k);
+                    } else {
+                        n.set(fx, fy, fz);
+                    }
+                    if (n.lengthSquared() < 1e-12f) n.set(0, 1, 0); else n.normalize();
+                    n.mul(nm);
                     vc.addVertex(m, x[cc * 3], x[cc * 3 + 1], x[cc * 3 + 2])
                             .setColor(255, 255, 255, 255)
                             .setUv(uv[vi * 2], uv[vi * 2 + 1])
