@@ -304,7 +304,8 @@ function luxDraw(){const el=document.getElementById('luxm');if(!el)return;S.lux=
  S.lux.slice(-60).map(m=>`<div style="max-width:78%;padding:9px 13px;border-radius:16px;line-height:1.35;${m.me?'align-self:flex-end;background:var(--acc);border-bottom-right-radius:4px':'align-self:flex-start;background:#2a1d3d;border-bottom-left-radius:4px'}">${esc(m.t)}</div>`).join('');el.scrollTop=1e9}
 let luxN=0;
 function luxSend(){const i=document.getElementById('luxi');const t=i.value.trim();if(!t)return;i.value='';S.lux=S.lux||[];S.lux.push({me:1,t});save();luxDraw();
- luxN++;document.title='NOXCMD|'+luxN+'|lux|'+t.replace(/\|/g,'/');setTimeout(()=>document.title='NØX OS',400)}
+ fetch('../lux-send?t='+encodeURIComponent(t)).catch(()=>luxReply('(Je ne te reçois pas… relance le PC.)'))}
+setInterval(()=>{fetch('../lux-poll').then(r=>r.json()).then(a=>a.forEach(t=>luxReply(t))).catch(()=>{})},1000);
 window.luxReply=function(t){S.lux=S.lux||[];S.lux.push({t});save();luxDraw();if(!document.getElementById('luxm'))toast('💬 LUX : '+t)};
 // ---------- Fichiers ----------
 function appFiles(){const b=win('Fichiers','📁','<div class="pad list" id="fb"></div>',720,520);filesView('')}

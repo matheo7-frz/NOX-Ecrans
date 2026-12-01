@@ -104,14 +104,22 @@ public final class LuxClient {
         mc.execute(() -> { if (mc.player != null) mc.player.displayClientMessage(Component.literal(msg), false); });
     }
 
+    private static final java.util.concurrent.ConcurrentLinkedQueue<String> PC_REPLIES = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** Réponses de LUX en attente pour la messagerie du PC (lues par la page toutes les secondes). */
+    public static String pollPc() {
+        JsonArray a = new JsonArray();
+        String r;
+        while ((r = PC_REPLIES.poll()) != null) a.add(r);
+        return a.toString();
+    }
+
     /** LUX parle : chat du jeu + voix + messagerie du PC. */
     public static void reply(String text, boolean toPc) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (mc.player != null) mc.player.displayClientMessage(Component.literal("§d[LUX] §f" + text), false);
-            if (toPc && BrowserScreen.OPEN_PC != null) {
-                BrowserManager.runJs(BrowserScreen.OPEN_PC, "window.luxReply&&luxReply(" + new Gson().toJson(text) + ");");
-            }
+            if (toPc) PC_REPLIES.add(text);
         });
         LuxVoice.speak(text);
     }

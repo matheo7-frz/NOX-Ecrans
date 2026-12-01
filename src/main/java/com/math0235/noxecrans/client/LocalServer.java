@@ -224,6 +224,21 @@ public final class LocalServer {
                 proxy(method, query, in, bodyLen, out);
                 return;
             }
+            // Messagerie du PC <-> LUX
+            if (path.equals(prefix + "lux-send")) {
+                String t = null;
+                for (String kv : query.split("&")) if (kv.startsWith("t=")) t = URLDecoder.decode(kv.substring(2), StandardCharsets.UTF_8);
+                if (t != null && !t.isBlank() && t.length() <= 300) {
+                    String txt = t;
+                    net.minecraft.client.Minecraft.getInstance().execute(() -> LuxClient.message(txt, true));
+                }
+                send(out, 200, "text/plain", "ok".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            if (path.equals(prefix + "lux-poll")) {
+                send(out, 200, "application/json; charset=utf-8", LuxClient.pollPc().getBytes(StandardCharsets.UTF_8));
+                return;
+            }
             if (path.equals(prefix + "vm-save") && method.equals("POST")) {
                 saveVm(in, bodyLen, out);
                 return;
