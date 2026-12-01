@@ -41,5 +41,7 @@
   "item.noxecrans.jaguar_oeuf": "Œuf d'apparition de jaguar",
   "item.noxecrans.tortue_oeuf": "Œuf d'apparition de tortue",
   "item.noxecrans.revolver": "Revolver Aether",
-  "item.noxecrans.maison_architecte": "Maison d'architecte (préfabriquée)"
+  "item.noxecrans.maison_architecte": "Maison d'architecte (préfabriquée)",
+  "entity.noxecrans.lux": "LUX",
+  "item.noxecrans.lux_oeuf": "Œuf d'apparition de LUX"
 }

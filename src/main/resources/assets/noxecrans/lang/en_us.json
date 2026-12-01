@@ -41,5 +41,7 @@
   "item.noxecrans.jaguar_oeuf": "Jaguar Spawn Egg",
   "item.noxecrans.tortue_oeuf": "Tortoise Spawn Egg",
   "item.noxecrans.revolver": "Aether Revolver",
-  "item.noxecrans.maison_architecte": "Architect House (prefab)"
+  "item.noxecrans.maison_architecte": "Architect House (prefab)",
+  "entity.noxecrans.lux": "LUX",
+  "item.noxecrans.lux_oeuf": "LUX Spawn Egg"
 }

@@ -24,6 +24,7 @@ public class NoxEcransClient implements ClientModInitializer {
         // Modèles 3D : créatures, tour gamer, revolver
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.JAGUAR, ctx -> new CreatureRenderer<>(ctx, "jaguar", 0.6f));
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.TORTUE, ctx -> new CreatureRenderer<>(ctx, "tortue", 0.5f));
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.LUX, LuxRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.ETINCELLE,
                 net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(NoxEcrans.REVOLVER,

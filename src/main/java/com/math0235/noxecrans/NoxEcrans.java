@@ -83,6 +83,7 @@ public class NoxEcrans implements ModInitializer {
     // ---------- Créatures et revolver (modèles 3D) ----------
     public static EntityType<com.math0235.noxecrans.creature.Jaguar> JAGUAR;
     public static EntityType<com.math0235.noxecrans.creature.Tortue> TORTUE;
+    public static EntityType<com.math0235.noxecrans.creature.Lux> LUX;
     public static EntityType<com.math0235.noxecrans.creature.Etincelle> ETINCELLE;
     public static final Item REVOLVER = new com.math0235.noxecrans.creature.RevolverItem(new Item.Properties().stacksTo(1));
 
@@ -200,6 +201,7 @@ public class NoxEcrans implements ModInitializer {
 
     private static void registerCreatures() {
         JAGUAR = creature("jaguar", com.math0235.noxecrans.creature.Jaguar::new, 0.9f, 1.0f, 24, 0.32, false, 0xC9973A, 0x2B1D0E);
+        LUX = creature("lux", com.math0235.noxecrans.creature.Lux::new, 0.6f, 1.8f, 40, 0.3, false, 0xCC1010, 0x4A3AC8);
         TORTUE = creature("tortue", com.math0235.noxecrans.creature.Tortue::new, 0.8f, 0.5f, 30, 0.12, false, 0x7A6A3A, 0xC8B070);
         ETINCELLE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("etincelle"),
                 EntityType.Builder.<com.math0235.noxecrans.creature.Etincelle>of(com.math0235.noxecrans.creature.Etincelle::new, MobCategory.MISC)
