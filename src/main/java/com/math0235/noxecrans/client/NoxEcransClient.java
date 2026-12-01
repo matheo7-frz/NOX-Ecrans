@@ -86,7 +86,8 @@ public class NoxEcransClient implements ClientModInitializer {
         KeyMapping luxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.noxecrans.lux", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F8, "key.categories.noxecrans"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (mc.options.keySmoothCamera.getKey().getValue() == GLFW.GLFW_KEY_F8) {
+            if (KeyBindingHelper.getBoundKeyOf(mc.options.keySmoothCamera).getValue() == GLFW.GLFW_KEY_F8
+                    && KeyBindingHelper.getBoundKeyOf(luxKey).getValue() == GLFW.GLFW_KEY_F8) {
                 mc.options.keySmoothCamera.setKey(InputConstants.UNKNOWN);
                 KeyMapping.resetMapping();
             }
