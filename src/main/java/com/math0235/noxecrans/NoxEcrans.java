@@ -47,8 +47,6 @@ public class NoxEcrans implements ModInitializer {
     public static final Block PC_PORTABLE = new PcBlock(BlockBehaviour.Properties.of()
             .strength(1.0f).sound(SoundType.METAL).noOcclusion(), box(2, 0, 3.5, 14, 9, 12));
 
-    public static final Block TELEPHONE = new PcBlock(BlockBehaviour.Properties.of()
-            .strength(0.5f).sound(SoundType.METAL).noOcclusion(), box(5.5, 0, 3.5, 10.5, 1, 12.5), true);
     public static final Block TELE_OLED = new TvBlock(BlockBehaviour.Properties.of()
             .strength(1.0f).sound(SoundType.GLASS).noOcclusion());
 
@@ -91,7 +89,6 @@ public class NoxEcrans implements ModInitializer {
     // Ponts vers le côté client (remplis par NoxEcransClient)
     public static Consumer<BlockPos> openScreenGui = pos -> { };
     public static Runnable openPc = () -> { };
-    public static Runnable openPhone = () -> { };
     public static Consumer<BlockPos> openTvGui = pos -> { };
 
     /** Clic sur la page web à l'endroit visé (renvoie false si impossible). */
@@ -104,8 +101,6 @@ public class NoxEcrans implements ModInitializer {
         reg("ecran", ECRAN);
         reg("pc", PC);
         reg("pc_portable", PC_PORTABLE);
-        Registry.register(BuiltInRegistries.BLOCK, id("telephone"), TELEPHONE);
-        TAB.add(Registry.register(BuiltInRegistries.ITEM, id("telephone"), new PhoneItem(TELEPHONE, new Item.Properties().stacksTo(1))));
         reg("tele_oled", TELE_OLED);
         reg("tour_gamer", TOUR_GAMER);
         reg("bureau_gaming", BUREAU_GAMING);

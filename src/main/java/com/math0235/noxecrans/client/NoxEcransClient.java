@@ -56,7 +56,7 @@ public class NoxEcransClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(NoxEcrans.SEAT,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(
-                net.minecraft.client.renderer.RenderType.cutout(), NoxEcrans.PC_PORTABLE, NoxEcrans.LAMPE, NoxEcrans.TELEPHONE);
+                net.minecraft.client.renderer.RenderType.cutout(), NoxEcrans.PC_PORTABLE, NoxEcrans.LAMPE);
 
         NoxEcrans.openScreenGui = pos -> Minecraft.getInstance().setScreen(new UrlScreen(pos));
         NoxEcrans.openTvGui = pos -> Minecraft.getInstance().setScreen(new TvScreen(pos));
@@ -65,10 +65,6 @@ public class NoxEcransClient implements ClientModInitializer {
             Minecraft.getInstance().setScreen(BrowserScreen.pc(Library.osUri()));
         };
 
-        NoxEcrans.openPhone = () -> {
-            Library.generateAll();
-            Minecraft.getInstance().setScreen(BrowserScreen.phone(Library.fluxUri()));
-        };
         NoxEcrans.clickHook = BrowserManager::click;
         Library.init();
         ClientTickEvents.END_CLIENT_TICK.register(BrowserManager::tick);
@@ -84,14 +80,6 @@ public class NoxEcransClient implements ClientModInitializer {
         // Touches de la télécommande (F4 pour les changer)
         TvKeys.init();
 
-        // Téléphone : touche O pour le sortir, + appareil photo / infos du monde
-        PhoneBridge.init();
-        KeyMapping tel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.noxecrans.telephone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.noxecrans"));
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (tel.consumeClick()) if (mc.player != null) NoxEcrans.openPhone.run();
-            PhoneBridge.tick(mc);
-        });
 
         // Touche B : emotes
         KeyMapping emotes = KeyBindingHelper.registerKeyBinding(new KeyMapping(

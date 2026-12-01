@@ -619,7 +619,7 @@ public class HouseItem extends Item {
         b.fill(7, 0, 2, 8, 0, 5, Blocks.GRAY_CONCRETE);
         b.meuble(7, 1, 3, NoxEcrans.TABLE_BASSE, 'R');
         b.meuble(7, 1, 4, NoxEcrans.TABLE_BASSE, 'R');
-        b.set(7, 2, 3, b.facing(NoxEcrans.TELEPHONE, 'R').setValue(PcBlock.BAS, true));
+        b.set(7, 2, 3, b.facing(NoxEcrans.PC_PORTABLE, 'R').setValue(PcBlock.BAS, true));
         b.meuble(6, 1, 1, NoxEcrans.LAMPE, 'R');
         // --- Rez : cuisine + îlot + salle à manger ---
         b.meuble(1, 1, D - 1, Blocks.SMOKER, 'B');

@@ -47,7 +47,7 @@ public final class Library {
     public static void init() {
         try {
             installOs();
-            for (String d : new String[]{"musiques", "films", "series", "pages", "os"}) {
+            for (String d : new String[]{"musiques", "films", "series", "pages", "os", "fonds"}) {
                 Files.createDirectories(base().resolve(d));
             }
             generateAll();
@@ -157,10 +157,6 @@ public final class Library {
         return LocalServer.base() + "pages/smarttv.html";
     }
 
-    public static String fluxUri() {
-        return LocalServer.base() + "os/flux.html";
-    }
-
     public static String osUri() {
         return LocalServer.base() + "os/index.html";
     }
@@ -254,6 +250,14 @@ public final class Library {
             musiques.add(o);
         }
         data.add("musiques", musiques);
+        // Fonds d'écran perso du PC (dossier noxecrans/fonds)
+        JsonArray fonds = new JsonArray();
+        try (var st = Files.list(base().resolve("fonds"))) {
+            st.filter(f -> f.getFileName().toString().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(png|jpe?g|webp|gif)"))
+                    .sorted().limit(40).forEach(f -> fonds.add(rel(f)));
+        } catch (Exception ignored) {
+        }
+        data.add("fonds", fonds);
 
         try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/tv/tv.html")) {
             if (in == null) return;
@@ -270,7 +274,7 @@ public final class Library {
             }
         } catch (Exception ignored) {
         }
-        for (String page : new String[]{"index.html", "flux.html"}) {
+        for (String page : new String[]{"index.html"}) {
             try (InputStream in = Library.class.getResourceAsStream("/assets/noxecrans/os/" + page)) {
                 if (in == null) continue;
                 String html = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("%DATA%", data.toString());

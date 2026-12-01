@@ -34,7 +34,6 @@
   "key.noxecrans.tv_menu": "TV menu",
   "key.noxecrans.tv_cinema": "Cinema mode",
   "key.noxecrans.tv_reglages": "Change these keys",
-  "block.noxecrans.telephone": "NØX Phone (Flux OS)",
   "block.noxecrans.tele_oled": "NØX Vision OLED TV",
   "entity.noxecrans.jaguar": "Jaguar",
   "entity.noxecrans.tortue": "Tortoise",
@@ -42,6 +41,5 @@
   "item.noxecrans.jaguar_oeuf": "Jaguar Spawn Egg",
   "item.noxecrans.tortue_oeuf": "Tortoise Spawn Egg",
   "item.noxecrans.revolver": "Aether Revolver",
-  "item.noxecrans.maison_architecte": "Architect House (prefab)",
-  "key.noxecrans.telephone": "Take out phone"
+  "item.noxecrans.maison_architecte": "Architect House (prefab)"
 }

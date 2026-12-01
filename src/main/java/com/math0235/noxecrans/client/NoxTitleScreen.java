@@ -141,6 +141,21 @@ public class NoxTitleScreen extends Screen {
         addRenderableWidget(new NoxTextButton(x, y5, "§lquitter", small, 0xFFC8B8E8, 0xFFFF6060,
                 b -> minecraft.stop()));
 
+        // Grand écran (en haut à droite) : un clic, ou la touche F11
+        boolean fs = minecraft.getWindow().isFullscreen();
+        NoxTextButton full = new NoxTextButton(0, 8, fs ? "§l[ ] Quitter le grand écran" : "§l[ ] Mettre en grand écran", Math.max(1.2f, small * 0.75f),
+                0xFFE8DCFF, 0xFFB050FF, b -> {
+                    minecraft.getWindow().toggleFullScreen();
+                    minecraft.options.fullscreen().set(minecraft.getWindow().isFullscreen());
+                    minecraft.options.save();
+                    rebuildWidgets();
+                });
+        full.setX(width - full.getWidth() - 10);
+        addRenderableWidget(full);
+        NoxTextButton hint = new NoxTextButton(0, 8 + full.getHeight(), "(ou touche F11)", 1f, 0xFF9A8AB0, 0xFF9A8AB0, b -> { });
+        hint.setX(width - hint.getWidth() - 10);
+        addRenderableWidget(hint);
+
         // Lecteur de musique (en bas à droite)
         if (NoxMusic.hasTracks()) {
             int py = height - 34;

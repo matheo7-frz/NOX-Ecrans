@@ -31,6 +31,18 @@ h3{font-size:26px;font-weight:800;margin:30px 60px 14px;color:#e9dcff}
 .st:hover,.st.f{border-color:#b050ff}.st img{width:48px;height:48px;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
 .st .k{font-size:16px;color:#9a8db0}.st button{margin-left:auto;font-size:18px;font-weight:700;padding:10px 22px;border-radius:30px;border:0;cursor:pointer;background:#b050ff;color:#fff}
 .st button.on{background:#3a2a4c}
+#prof{position:fixed;inset:0;z-index:40;background:#06040a;display:none;flex-direction:column;align-items:center;justify-content:center}
+#prof h1{font-size:56px;font-weight:300;margin-bottom:50px}
+.pfs{display:flex;gap:46px}.pf{display:flex;flex-direction:column;align-items:center;gap:16px;cursor:pointer;font-size:24px;color:#bba8d6}
+.pf b{width:170px;height:170px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#fff;border:4px solid transparent;transition:transform .15s}
+.pf:hover b,.pf.f b{border-color:#fff;transform:scale(1.06)}.pf:hover,.pf.f{color:#fff}
+#amb{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:80px 100px;
+ background:linear-gradient(120deg,#2a0f4a,#5a0f2e,#0f2a4a,#2a0f4a);background-size:400% 400%;animation:amb 40s ease infinite}
+@keyframes amb{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+#amb .t{font-size:180px;font-weight:200;line-height:1}#amb .d{font-size:40px;color:#e6d8ff}#amb .h{font-size:20px;color:#b9a6d6;margin-top:30px}
+.cw{flex:0 0 300px;height:170px;border-radius:12px;position:relative;cursor:pointer;border:3px solid transparent;transition:transform .18s;display:flex;align-items:flex-end;padding:14px 14px 22px;font-size:19px;font-weight:700}
+.cw:hover,.cw.f{transform:scale(1.06);border-color:#fff}.cw i{position:absolute;left:0;bottom:0;height:6px;background:#ff3d6e;border-radius:0 3px 3px 0}
+.live{position:absolute;top:10px;left:12px;font-size:13px;font-weight:800;background:#e50914;padding:3px 8px;border-radius:4px}
 #hint{position:fixed;bottom:16px;left:60px;font-size:16px;color:#8d7ea6;z-index:6}
 #toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:rgba(20,13,28,.95);border:2px solid #b050ff;padding:14px 26px;border-radius:30px;font-size:22px;opacity:0;transition:opacity .3s;z-index:30}
 #vol{position:fixed;right:60px;top:110px;z-index:30;background:rgba(20,13,28,.92);border:2px solid #b050ff;border-radius:14px;padding:16px 22px;font-size:24px;font-weight:700;opacity:0;transition:opacity .3s;min-width:260px}
@@ -40,7 +52,9 @@ h3{font-size:26px;font-weight:800;margin:30px 60px 14px;color:#e9dcff}
 <div id="top"><div id="logo">NØX<small>TV</small></div><div><div id="clock">--:--</div><div id="date"></div></div></div>
 <div id="app"></div>
 <div id="store"></div>
-<div id="hint">Télécommande : vise une appli + clic droit • ←/→/↑/↓ pour choisir, K pour ouvrir • Retour arrière = accueil</div>
+<div id="hint">Télécommande : vise une tuile + clic droit • ←/→/↑/↓ pour choisir, K pour ouvrir • Retour arrière = accueil</div>
+<div id="prof"><h1>Qui regarde ?</h1><div class="pfs" id="pfs"></div></div>
+<div id="amb" onclick="wake()"><div class="t" id="at">--:--</div><div class="d" id="ad"></div><div class="h">Mode veille • appuie sur la télécommande pour revenir</div></div>
 <div id="toast"></div><div id="vol">Volume<div class="vb"><div></div></div></div>
 <script>
 const DATA=%DATA%;
@@ -76,13 +90,33 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTime
 function openApp(id){const a=APPS.find(x=>x.id===id);if(!a)return;toast('Ouverture de '+a.n+'…');setTimeout(()=>location.href=a.u,250)}
 function mine(r){location.href='tv.html'+(r?'#'+r:'')}
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+// ---------- profils ----------
+const PROFILS=[{id:'',n:'Moi',c:'linear-gradient(135deg,#b050ff,#ff3d6e)',e:'☺'},{id:'cousin',n:'Cousin',c:'linear-gradient(135deg,#1a7bff,#3dd0ff)',e:'☻'},
+ {id:'invite',n:'Invité',c:'linear-gradient(135deg,#2ecc71,#0a7a5a)',e:'★'},{id:'enfants',n:'Enfants',c:'linear-gradient(135deg,#ffb03d,#ff6a3d)',e:'✿'}];
+let profil='';try{profil=localStorage.getItem('noxtv_profil')||''}catch(e){}
+function showProf(){const p=$('prof');p.style.display='flex';$('pfs').innerHTML=PROFILS.map(x=>`<div class="pf nav2" onclick="pick('${x.id}')"><b style="background:${x.c}">${x.e}</b>${x.n}</div>`).join('');pfi=Math.max(0,PROFILS.findIndex(x=>x.id===profil));pfoc()}
+let pfi=0;function pfoc(){[...document.querySelectorAll('.pf')].forEach((e,i)=>e.classList.toggle('f',i===pfi))}
+function pick(id){profil=id;try{localStorage.setItem('noxtv_profil',id);sessionStorage.setItem('noxtv_vu','1')}catch(e){}$('prof').style.display='none';
+ const p=PROFILS.find(x=>x.id===id);toast('Bonjour '+(p?p.n:'')+' !');render()}
+function profOn(){return $('prof').style.display==='flex'}
+// ---------- continuer à regarder ----------
+function progRows(){let P={};try{P=JSON.parse(localStorage.getItem('nox_prog'+(profil?'_'+profil:''))||'{}')}catch(e){}
+ const out=[];const add=(u,t)=>{const p=P[u];if(p&&p.d&&p.t/p.d>0.02&&p.t/p.d<0.95)out.push({u,t,f:p.t/p.d,w:p.at||0})};
+ DATA.films.forEach(f=>add(f.u,f.t));DATA.series.forEach(s=>s.s.forEach(se=>se.e.forEach(e=>add(e.u,s.n+' • '+e.t))));
+ return out.sort((a,b)=>b.w-a.w).slice(0,10)}
+// ---------- chaînes en direct (gratuites, sites officiels) ----------
+const DIRECT=[{n:'Arte',u:'https://www.arte.tv/fr/direct/',c:'#5a2a00'},{n:'France 2 / France 3',u:'https://www.france.tv/direct/',c:'#0a2a66'},
+ {n:'La Une (RTBF)',u:'https://auvio.rtbf.be/direct',c:'#003a5c'},{n:'Pluto TV',u:'https://pluto.tv/live-tv',c:'#2b1a4a'},{n:'Euronews',u:'https://fr.euronews.com/live',c:'#0a3a5a'}];
 function render(){const vids=[];DATA.films.forEach(f=>vids.push({t:f.t,r:'films'}));DATA.series.forEach((s,i)=>vids.push({t:s.n,r:'series/'+i}));
- let h=`<div class="hero nav" onclick="mine('')"><div class="big">NØX</div><div><h1>Mes films &amp; séries</h1><p>${DATA.films.length} film(s) • ${DATA.series.length} série(s) • ${DATA.musiques.length} musique(s) — tes fichiers du dossier noxecrans</p></div></div>`;
- h+='<h3>Mes applis</h3><div class="rowa">'+
-  `<div class="tile nav" style="background:linear-gradient(135deg,#ff3d6e,#7b2cff)" onclick="mine('')"><b style="font-size:46px;font-weight:900">N</b><span>Mes films</span></div>`+
-  `<div class="tile nav" style="background:linear-gradient(135deg,#ff3d6e,#c0145a)" onclick="mine('musiques')"><b style="font-size:46px">♫</b><span>Mes musiques</span></div>`+
-  ins.map(id=>APPS.find(a=>a.id===id)).filter(Boolean).map(a=>`<div class="tile nav" style="background:${a.c}" onclick="openApp('${a.id}')"><img src="${fav(a.u)}" alt=""><span>${esc(a.n)}</span></div>`).join('')+
-  `<div class="tile nav" style="background:#1c1426;border:3px dashed #5a4370" onclick="store(true)"><b style="font-size:46px">+</b><span>Ajouter des applis</span></div></div>`;
+ let h=`<div class="hero nav" onclick="mine('')"><div class="big">NØX</div><div><h1>Mes films &amp; séries</h1><p>${DATA.films.length} film(s) • ${DATA.series.length} série(s) • ${DATA.musiques.length} musique(s) — seulement ce que tu mets dans tes dossiers</p></div></div>`;
+ h+='<h3>Ma télé</h3><div class="rowa">'+
+  `<div class="tile nav" style="background:linear-gradient(135deg,#ff3d6e,#7b2cff)" onclick="mine('films')"><b style="font-size:46px">🎬</b><span>Mes films (${DATA.films.length})</span></div>`+
+  `<div class="tile nav" style="background:linear-gradient(135deg,#7b2cff,#1a7bff)" onclick="mine('series')"><b style="font-size:46px">📺</b><span>Mes séries (${DATA.series.length})</span></div>`+
+  `<div class="tile nav" style="background:linear-gradient(135deg,#ff3d6e,#c0145a)" onclick="mine('musiques')"><b style="font-size:46px">♫</b><span>Mes musiques (${DATA.musiques.length})</span></div>`+
+  `<div class="tile nav" style="background:#1c1426" onclick="mine('recherche')"><b style="font-size:46px">🔍</b><span>Rechercher</span></div></div>`;
+ const cw=progRows();
+ if(cw.length)h=h.replace('<h3>Ma télé</h3>','<h3>Continuer à regarder</h3><div class="mini">'+cw.map(c=>{const x=hue(c.t);return `<div class="cw nav" style="background:linear-gradient(135deg,hsl(${x},55%,30%),hsl(${(x+50)%360},60%,12%))" onclick="location.href='tv.html#lire/'+encodeURIComponent('${esc(c.u)}')">${esc(c.t)}<i style="width:${Math.round(c.f*100)}%"></i></div>`}).join('')+'</div><h3>Ma télé</h3>');
+ const pp=PROFILS.find(x=>x.id===profil);h+=`<h3>Profil</h3><div class="rowa"><div class="tile nav" style="background:${pp?pp.c:'#333'}" onclick="showProf()"><b style="font-size:46px">${pp?pp.e:'☺'}</b><span>${pp?pp.n:'Moi'} • changer</span></div></div>`;
  if(vids.length)h+='<h3>Dans ton dossier</h3><div class="mini">'+vids.slice(0,20).map(v=>{const x=hue(v.t);return `<div class="mc nav" style="background:linear-gradient(135deg,hsl(${x},55%,30%),hsl(${(x+50)%360},60%,12%))" onclick="mine('${v.r}')">${esc(v.t)}</div>`}).join('')+'</div>';
  $('app').innerHTML=h;fi=Math.min(fi,navs().length-1);focus()}
 function store(on){const s=$('store');if(!on){s.style.display='none';render();return}
@@ -98,7 +132,13 @@ function move(dx,dy){const n=navs();if(!n.length)return;const c=n[fi].getBoundin
  n.forEach((e,i)=>{if(i===fi)return;const r=e.getBoundingClientRect();const vx=(r.left+r.width/2)-(c.left+c.width/2),vy=(r.top+r.height/2)-(c.top+c.height/2);
   if(dx&&Math.sign(vx)!==dx||dy&&Math.sign(vy)!==dy)return;if(dx&&Math.abs(vy)>Math.abs(vx)*1.2&&Math.abs(vy)>30)return;if(dy&&Math.abs(vy)<10)return;
   const d=Math.abs(vx)+Math.abs(vy)*(dx?3:1);if(d<bd){bd=d;best=i}});if(best>=0){fi=best;focus()}}
-window.noxRemote=function(act,x,y){
+let idle=Date.now();function ambOn(){return $('amb').style.display==='flex'}
+function wake(){idle=Date.now();if(ambOn()){$('amb').style.display='none';return true}return false}
+setInterval(()=>{if(!ambOn()&&!profOn()&&Date.now()-idle>180000)$('amb').style.display='flex';if(ambOn()){const d=new Date();$('at').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('ad').textContent=$('date').textContent}},2000);
+['mousemove','mousedown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{idle=Date.now()}));
+window.noxRemote=function(act,x,y){if(wake())return;
+ if(profOn()){if(act==='back10'){pfi=Math.max(0,pfi-1);pfoc()}else if(act==='fwd10'){pfi=Math.min(PROFILS.length-1,pfi+1);pfoc()}
+  else if(act==='pause')pick(PROFILS[pfi].id);else if(act==='primary'){const el=document.elementFromPoint(x,y);const c=el&&el.closest('.pf');if(c)c.click()}return}
  if(act==='primary'){const el=document.elementFromPoint(x,y);const c=el&&el.closest('.nav');if(c){const n=navs();fi=Math.max(0,n.indexOf(c));focus();c.click()}return}
  if(act==='back10')return move(-1,0);if(act==='fwd10')return move(1,0);
  if(act==='next')return move(0,-1);if(act==='prev')return move(0,1);
@@ -110,4 +150,5 @@ let volT=0;function noxVol(p){const e=$('vol');e.firstChild.textContent='Volume 
 const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('date').textContent=J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]}
 clock();setInterval(clock,10000);render();
+try{if(!sessionStorage.getItem('noxtv_vu'))showProf()}catch(e){}
 </script></body></html>

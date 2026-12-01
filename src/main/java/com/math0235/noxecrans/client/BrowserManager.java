@@ -125,12 +125,6 @@ public final class BrowserManager {
             @Override
             public void onTitleChange(CefBrowser browser, String title) {
                 if (title != null && title.startsWith("NOX|")) PLAYING.put(browser, title.equals("NOX|playing"));
-                // Commandes du téléphone (seulement depuis nos propres pages, jamais depuis un site web)
-                if (title != null && title.startsWith("NOXCMD|") && browser.getURL() != null
-                        && browser.getURL().startsWith(LocalServer.base())) {
-                    String t = title;
-                    net.minecraft.client.Minecraft.getInstance().execute(() -> PhoneBridge.command(t));
-                }
             }
         });
     }

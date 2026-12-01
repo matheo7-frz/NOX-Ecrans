@@ -97,8 +97,10 @@ const DATA=%DATA%;
 const app=document.getElementById('app'),v=document.getElementById('v'),A=document.getElementById('a');
 let route='',queue=[],qi=-1,mlist=[],mi=-1,shuf=false,hideT=0,nextT=0;
 // ---------- progression (reprendre) ----------
-let P={};try{P=JSON.parse(localStorage.getItem('nox_prog')||'{}')}catch(e){}
-function saveP(){try{localStorage.setItem('nox_prog',JSON.stringify(P))}catch(e){}}
+const PROFIL=(()=>{try{return localStorage.getItem('noxtv_profil')||''}catch(e){return ''}})();
+const PKEY='nox_prog'+(PROFIL?'_'+PROFIL:'');
+let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
+function saveP(){try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 function prog(u){const p=P[u];return p&&p.d?Math.min(1,p.t/p.d):0}
 // ---------- utilitaires ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,5 +241,9 @@ document.addEventListener('keydown',e=>{if(!playerOpen())return;if(e.key===' '){
 // ---------- état pour le mod (coupe les sons du jeu pendant la lecture) ----------
 setInterval(()=>{document.title='NOX|'+((playerOpen()&&!v.paused)||(!A.paused&&mi>=0)?'playing':'paused')},500);
 function clock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,10000);
-route=decodeURIComponent(location.hash.slice(1));render();
+route=decodeURIComponent(location.hash.slice(1));
+if(route.startsWith('lire/')){const u=route.slice(5);route='';render();
+ const fi=DATA.films.findIndex(f=>f.u===u);if(fi>=0)playFilm(fi);
+ else DATA.series.forEach((s,si)=>s.s.forEach((se,ssi)=>se.e.forEach((e,ei)=>{if(e.u===u)playEp(si,ssi,ei)})))}
+else render();
 </script></body></html>

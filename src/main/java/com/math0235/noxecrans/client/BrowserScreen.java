@@ -288,10 +288,6 @@ public class BrowserScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        // Le téléphone reçoit les infos du monde (heure, météo, position, joueurs, chat, photos)
-        if (phone && browser != null && ticks++ % 10 == 0) {
-            BrowserManager.runJs(browser, "window.noxGame&&noxGame(" + PhoneBridge.gameJson() + ");");
-        }
     }
 
     @Override

@@ -73,8 +73,7 @@ public class PcBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {
-            if (phone) NoxEcrans.openPhone.run();
-            else NoxEcrans.openPc.run();
+            NoxEcrans.openPc.run();
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
