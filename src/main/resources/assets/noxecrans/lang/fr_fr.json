@@ -43,5 +43,6 @@
   "item.noxecrans.revolver": "Revolver Aether",
   "item.noxecrans.maison_architecte": "Maison d'architecte (préfabriquée)",
   "entity.noxecrans.lux": "LUX",
-  "item.noxecrans.lux_oeuf": "Œuf d'apparition de LUX"
+  "item.noxecrans.lux_oeuf": "Œuf d'apparition de LUX",
+  "key.noxecrans.lux": "Parler à LUX"
 }

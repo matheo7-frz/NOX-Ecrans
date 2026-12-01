@@ -25,6 +25,8 @@ public class BrowserScreen extends Screen {
     private static final int BAR = 24;
 
     private MCEFBrowser browser;
+    /** Navigateur du PC ouvert en ce moment (pour que LUX réponde dans la messagerie). */
+    public static MCEFBrowser OPEN_PC;
     private final boolean owned;
     private final String startUrl;
     private final BrowserManager.Entry entry;
@@ -75,6 +77,7 @@ public class BrowserScreen extends Screen {
         if (owned && browser == null && MCEF.isInitialized()) {
             browser = MCEF.createBrowser(startUrl, false);
         }
+        if (owned && !phone) OPEN_PC = browser;
 
         if (owned && phone) {
             layout();
@@ -293,6 +296,7 @@ public class BrowserScreen extends Screen {
     @Override
     public void onClose() {
         if (owned && browser != null) {
+            if (OPEN_PC == browser) OPEN_PC = null;
             browser.close();
             browser = null;
         }

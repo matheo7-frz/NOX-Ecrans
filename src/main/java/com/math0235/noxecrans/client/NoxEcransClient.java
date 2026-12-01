@@ -81,6 +81,18 @@ public class NoxEcransClient implements ClientModInitializer {
         // Touches de la télécommande (F4 pour les changer)
         TvKeys.init();
 
+        // LUX : F8 pour lui parler / lui donner des ordres (la touche F8 vanilla « caméra fluide » est libérée)
+        LuxClient.load();
+        KeyMapping luxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.noxecrans.lux", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F8, "key.categories.noxecrans"));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.options.keySmoothCamera.getKey().getValue() == GLFW.GLFW_KEY_F8) {
+                mc.options.keySmoothCamera.setKey(InputConstants.UNKNOWN);
+                KeyMapping.resetMapping();
+            }
+            while (luxKey.consumeClick()) if (mc.player != null && mc.screen == null) mc.setScreen(new LuxScreen());
+        });
+
 
         // Touche B : emotes
         KeyMapping emotes = KeyBindingHelper.registerKeyBinding(new KeyMapping(

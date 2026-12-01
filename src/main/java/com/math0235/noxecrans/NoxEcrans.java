@@ -133,6 +133,11 @@ public class NoxEcrans implements ModInitializer {
 
         // Emotes : le serveur renvoie l'emote à tous les joueurs proches
         PayloadTypeRegistry.playC2S().register(EmotePayloads.Start.TYPE, EmotePayloads.Start.CODEC);
+        PayloadTypeRegistry.playC2S().register(com.math0235.noxecrans.creature.LuxPayload.TYPE, com.math0235.noxecrans.creature.LuxPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(com.math0235.noxecrans.creature.LuxPayload.TYPE, (payload, context) -> {
+            String c = payload.cmd();
+            if (c.length() < 16 && c.matches("[a-z]+")) context.server().execute(() -> com.math0235.noxecrans.creature.LuxBrain.handle(context.player(), c));
+        });
         PayloadTypeRegistry.playS2C().register(EmotePayloads.Sync.TYPE, EmotePayloads.Sync.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(EmotePayloads.Start.TYPE, (payload, context) ->
                 context.server().execute(() -> {

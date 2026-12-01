@@ -125,6 +125,15 @@ public final class BrowserManager {
             @Override
             public void onTitleChange(CefBrowser browser, String title) {
                 if (title != null && title.startsWith("NOX|")) PLAYING.put(browser, title.equals("NOX|playing"));
+                // Messagerie du PC -> LUX (seulement depuis NØX OS, jamais depuis un site web)
+                if (title != null && title.startsWith("NOXCMD|") && browser.getURL() != null
+                        && browser.getURL().startsWith(LocalServer.base())) {
+                    String[] parts = title.split("\\|", 4);
+                    if (parts.length == 4 && parts[2].equals("lux")) {
+                        String txt = parts[3];
+                        net.minecraft.client.Minecraft.getInstance().execute(() -> LuxClient.message(txt, true));
+                    }
+                }
             }
         });
     }

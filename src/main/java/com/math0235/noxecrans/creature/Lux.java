@@ -40,6 +40,14 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * clic droit = il s'assoit / repart, et tu le soignes avec de la nourriture.
  */
 public class Lux extends TamableAnimal {
+    public enum Mode { NONE, VENIR, FILM }
+    public Mode mode = Mode.NONE;
+    public java.util.UUID invocateur;
+    public net.minecraft.core.BlockPos cible, regard;
+    public boolean agressif = true;
+    public int danse = 0;
+    private int venirTicks = 0, toc = -1;
+
     public Lux(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
         setCustomName(Component.literal("LUX"));
@@ -58,7 +66,7 @@ public class Lux extends TamableAnimal {
         targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                e -> isTame() && !(e instanceof Creeper)));
+                e -> isTame() && agressif && !(e instanceof Creeper)));
     }
 
     @Override
@@ -110,7 +118,55 @@ public class Lux extends TamableAnimal {
             setShiftKeyDown(isOrderedToSit());
             // Se soigne doucement tout seul
             if (tickCount % 80 == 0 && getHealth() < getMaxHealth()) heal(1f);
+            if (danse > 0 && --danse == 0) LuxBrain.sync(this, -1);
+            if (mode == Mode.VENIR) venir();
+            if (mode == Mode.FILM && cible != null) {
+                if (distanceToSqr(cible.getX() + 0.5, cible.getY(), cible.getZ() + 0.5) < 2.5) {
+                    getNavigation().stop();
+                    setOrderedToSit(true);
+                    mode = Mode.NONE;
+                } else if (tickCount % 20 == 0) {
+                    getNavigation().moveTo(cible.getX() + 0.5, cible.getY(), cible.getZ() + 0.5, 1.1);
+                }
+            }
+            if (isOrderedToSit() && regard != null) getLookControl().setLookAt(regard.getX() + 0.5, regard.getY() + 0.5, regard.getZ() + 0.5);
         }
+    }
+
+    /** Marche jusqu'à la personne qui l'a invoqué, puis toque. */
+    private void venir() {
+        Player p = invocateur == null ? null : level().getPlayerByUUID(invocateur);
+        if (p == null) { mode = Mode.NONE; return; }
+        venirTicks++;
+        if (toc >= 0) {
+            getNavigation().stop();
+            getLookControl().setLookAt(p, 30f, 30f);
+            if (toc == 0 || toc == 8 || toc == 16) {
+                level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,
+                        net.minecraft.sounds.SoundSource.NEUTRAL, 0.35f, 1.7f);
+                swing(InteractionHand.MAIN_HAND);
+            }
+            if (++toc > 30) {
+                tame(p);
+                setOrderedToSit(false);
+                mode = Mode.NONE;
+                invocateur = null;
+                toc = -1;
+                if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    LuxBrain.say(sp, "*toc toc toc* C'est moi, LUX ! Ça va super, et toi ? Je reste avec toi maintenant.");
+                    LuxBrain.say(sp, "Appuie sur §dF8§f pour me dire quoi faire (ou écris-moi sur le PC).");
+                }
+                level().broadcastEntityEvent(this, (byte) 7);
+            }
+            return;
+        }
+        double d = distanceTo(p);
+        if (d < 2.8) { toc = 0; return; }
+        if (venirTicks > 1200) {                     // perdu en route : il se rapproche
+            teleportTo(p.getX() + 2, p.getY(), p.getZ() + 1);
+            return;
+        }
+        if (venirTicks % 10 == 1) getNavigation().moveTo(p, d > 10 ? 1.25 : 1.0);
     }
 
     @Override

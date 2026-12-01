@@ -196,6 +196,7 @@ const APPS={
  tv:{n:'Télé NØX',e:'📺',open:()=>go('../pages/tv.html')},
  music:{n:'Musique',e:'🎵',open:appMusic},
  store:{n:'NØX Store',e:'🛍️',open:appStore},
+ lux:{n:'Messages',e:'💬',open:appLux},
  notes:{n:'Notes',e:'📝',open:appNotes},
  calc:{n:'Calculatrice',e:'🧮',open:appCalc},
  paint:{n:'Paint',e:'🎨',open:appPaint},
@@ -212,7 +213,7 @@ let openApps=new Set();
 function renderDesktop(){
  const apps=allApps();
  document.getElementById('icons').innerHTML=apps.map(a=>`<div class="ico" onclick="launch('${a.id}')"><span class="e">${a.e}</span>${esc(a.n)}</div>`).join('');
- const dockIds=['files','browser','linux','tv','music','store','settings'];
+ const dockIds=['files','browser','lux','linux','tv','music','store','settings'];
  document.getElementById('dock').innerHTML=apps.filter(a=>dockIds.includes(a.id)||a.id.startsWith('w_')).slice(0,14).map(a=>`<div class="dk ${openApps.has(a.id)?'on':''}" onclick="launch('${a.id}')">${a.e}<span class="tip">${esc(a.n)}</span></div>`).join('');
  applyWall();document.getElementById('user').textContent='👤 '+S.user}
 const WINS={};
@@ -291,6 +292,20 @@ function inst(id){if(!S.installed.includes(id))S.installed.push(id);save();rende
 function uninst(id){S.installed=S.installed.filter(x=>x!==id);save();renderStore();renderDesktop()}
 function addCustom(){const n=document.getElementById('cn').value.trim(),u0=document.getElementById('cu').value.trim(),e=document.getElementById('ce').value.trim();
  if(!n||!u0)return toast('Mets un nom et une adresse');const u=/^https?:\/\//i.test(u0)?u0:'https://'+u0;S.custom.push({n,u,e});save();renderStore();renderDesktop();toast('✅ '+n+' installé !')}
+// ---------- Messages : discuter avec LUX ----------
+function appLux(){win('Messages — LUX','💬',`<div style="display:flex;flex-direction:column;height:100%">
+ <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#cc1010,#4a3ac8);display:flex;align-items:center;justify-content:center;font-weight:900">L</div>
+  <div><b>LUX</b><div style="font-size:12px;color:#3ddc84">● ton compagnon</div></div></div>
+ <div id="luxm" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px"></div>
+ <div style="display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08)"><input class="in" id="luxi" style="flex:1" placeholder="Écris à LUX… (ex : Coucou LUX, ça va ?)"><button class="btn" onclick="luxSend()">Envoyer</button></div></div>`,520,560);
+ const i=document.getElementById('luxi');i.onkeydown=e=>{if(e.key==='Enter')luxSend()};setTimeout(()=>i.focus(),50);luxDraw()}
+function luxDraw(){const el=document.getElementById('luxm');if(!el)return;S.lux=S.lux||[];
+ el.innerHTML=(S.lux.length?'':'<div style="color:#a99bbf;text-align:center;margin-top:30px">Écris « Coucou LUX » : il viendra jusque chez toi et toquera à la porte.<br><br>Tu peux aussi lui dire : viens, suis-moi, assis, regarde un film, change de chaîne, pause, danse, protège-moi, au revoir…</div>')+
+ S.lux.slice(-60).map(m=>`<div style="max-width:78%;padding:9px 13px;border-radius:16px;line-height:1.35;${m.me?'align-self:flex-end;background:var(--acc);border-bottom-right-radius:4px':'align-self:flex-start;background:#2a1d3d;border-bottom-left-radius:4px'}">${esc(m.t)}</div>`).join('');el.scrollTop=1e9}
+let luxN=0;
+function luxSend(){const i=document.getElementById('luxi');const t=i.value.trim();if(!t)return;i.value='';S.lux=S.lux||[];S.lux.push({me:1,t});save();luxDraw();
+ luxN++;document.title='NOXCMD|'+luxN+'|lux|'+t.replace(/\|/g,'/');setTimeout(()=>document.title='NØX OS',400)}
+window.luxReply=function(t){S.lux=S.lux||[];S.lux.push({t});save();luxDraw();if(!document.getElementById('luxm'))toast('💬 LUX : '+t)};
 // ---------- Fichiers ----------
 function appFiles(){const b=win('Fichiers','📁','<div class="pad list" id="fb"></div>',720,520);filesView('')}
 function filesView(p){const el=document.getElementById('fb');if(!el)return;let h=`<h2>📁 ${p?esc(p):'Dossier personnel'}</h2>`;

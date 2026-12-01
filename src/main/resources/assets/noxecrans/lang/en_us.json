@@ -43,5 +43,6 @@
   "item.noxecrans.revolver": "Aether Revolver",
   "item.noxecrans.maison_architecte": "Architect House (prefab)",
   "entity.noxecrans.lux": "LUX",
-  "item.noxecrans.lux_oeuf": "LUX Spawn Egg"
+  "item.noxecrans.lux_oeuf": "LUX Spawn Egg",
+  "key.noxecrans.lux": "Talk to LUX"
 }
